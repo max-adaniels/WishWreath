@@ -8,12 +8,21 @@ import type { WishItem } from "@/lib/wishes/queries";
 export function ItemCard({
   item,
   actions,
+  status,
+  bought = false,
 }: {
   item: WishItem;
   actions?: ReactNode;
+  /** Only passed on other people's lists, e.g. "Bought by Sam · 2 Dec". */
+  status?: ReactNode;
+  bought?: boolean;
 }) {
   return (
-    <li className="rounded-card bg-surface p-4 shadow-card dark:border dark:border-border">
+    <li
+      className={`rounded-card p-4 shadow-card dark:border dark:border-border ${
+        bought ? "bg-sage" : "bg-surface"
+      }`}
+    >
       <div className="flex items-start justify-between gap-3">
         <p className="font-semibold">{item.title}</p>
         {item.price_cents !== null && (
@@ -45,6 +54,7 @@ export function ItemCard({
         </ul>
       )}
 
+      {status && <div className="mt-3 text-sm">{status}</div>}
       {actions && <div className="mt-3 flex gap-2">{actions}</div>}
     </li>
   );
