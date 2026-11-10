@@ -1,8 +1,10 @@
 "use client";
 
 import { useState } from "react";
+import { FormMessage } from "@/components/auth/form-message";
 import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
+import { useToast } from "@/components/ui/toast";
 
 type Props = {
   /** Text on the button that opens the confirmation. */
@@ -10,8 +12,13 @@ type Props = {
   title: string;
   description: string;
   confirmLabel: string;
-  /** Server action run when the person confirms. */
-  action: (formData: FormData) => void | Promise<void>;
+  /** Server action run when the person confirms. Return { error } to keep the dialog open. */
+  action: (
+    formData: FormData,
+  ) =>
+    | void
+    | { error?: string; message?: string }
+    | Promise<void | { error?: string; message?: string }>;
   /** Hidden values sent with the action (ids). */
   fields: Record<string, string>;
   destructive?: boolean;
@@ -31,6 +38,14 @@ export function ConfirmForm({
   compact = false,
 }: Props) {
   const [open, setOpen] = useState(false);
+  const [error, setError] = useState<string | undefined>();
+  const toast = useToast();
+
+  function close() {
+    setOpen(false);
+    setError(undefined);
+  }
+
   return (
     <>
       <Button
@@ -40,15 +55,21 @@ export function ConfirmForm({
       >
         {triggerLabel}
       </Button>
-      <Sheet open={open} onClose={() => setOpen(false)} title={title}>
+      <Sheet open={open} onClose={close} title={title}>
         <p className="mb-4 text-ink-muted">{description}</p>
         <form
           action={async (fd) => {
-            await action(fd);
-            setOpen(false);
+            const result = await action(fd);
+            if (result && result.error) {
+              setError(result.error);
+              return;
+            }
+            if (result && result.message) toast.show(result.message);
+            close();
           }}
           className="flex flex-col gap-3"
         >
+          <FormMessage error={error} />
           {Object.entries(fields).map(([k, v]) => (
             <input key={k} type="hidden" name={k} value={v} />
           ))}
@@ -59,7 +80,7 @@ export function ConfirmForm({
           >
             {confirmLabel}
           </Button>
-          <Button variant="secondary" fullWidth onClick={() => setOpen(false)}>
+          <Button variant="secondary" fullWidth onClick={close}>
             Cancel
           </Button>
         </form>
