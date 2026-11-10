@@ -1,8 +1,11 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 import type { ActionResult } from "@/lib/circles/actions";
 import { idSchema } from "@/lib/circles/validation";
+import { processOutbox } from "@/lib/notifications/process";
+import { getOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
 
 const GENERIC = "Something went wrong. Please try again.";
@@ -36,6 +39,18 @@ export async function markBoughtAction(
   }
 
   refresh(circleId.data);
+
+  // Send "instant" emails after the response, so the buyer isn't kept waiting. If it fails,
+  // the rows stay queued and the daily run sends them.
+  const baseUrl = await getOrigin();
+  after(async () => {
+    try {
+      await processOutbox("instant", baseUrl);
+    } catch {
+      // Deliberately quiet: nothing for the buyer to act on.
+    }
+  });
+
   return { message: "Marked as bought" };
 }
 

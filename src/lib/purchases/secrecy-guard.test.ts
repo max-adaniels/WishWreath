@@ -8,17 +8,18 @@ import { describe, expect, it } from "vitest";
  * fails the build if purchases are touched anywhere except the one page that must show them.
  */
 const SRC = path.resolve(__dirname, "../..");
-const ALLOWED = [
-  path.join(
-    "app",
-    "(app)",
-    "circles",
-    "[circleId]",
-    "members",
-    "[userId]",
-    "page.tsx",
-  ),
-];
+const MEMBER_PAGE = path.join(
+  "app",
+  "(app)",
+  "circles",
+  "[circleId]",
+  "members",
+  "[userId]",
+  "page.tsx",
+);
+// The email sender checks, with the server-only admin client, that a purchase still stands.
+const EMAIL_SENDER = path.join("lib", "notifications", "process.ts");
+const ALLOWED = [MEMBER_PAGE, EMAIL_SENDER];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -57,10 +58,17 @@ describe("purchase secrecy (app code)", () => {
   });
 
   it("the member page is never used for your own list", () => {
-    const page = files.find((f) => ALLOWED.includes(f.rel));
+    const page = files.find((f) => f.rel === MEMBER_PAGE);
     expect(page?.text).toMatch(
       /redirect\(`\/circles\/\$\{circleId\}\/my-list`\)/,
     );
+  });
+
+  it("the email sender reads purchases only with the server-only admin client", () => {
+    const sender = files.find((f) => f.rel === EMAIL_SENDER);
+    expect(sender?.text).toContain('import "server-only"');
+    expect(sender?.text).toContain("createAdminClient");
+    expect(sender?.text).not.toContain("supabase/server");
   });
 
   it("My list and its helpers never mention bought state", () => {

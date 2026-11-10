@@ -11,7 +11,7 @@ const on = vi.fn((_type: string, _filter: unknown, cb: () => void) => {
   onCallback = cb;
   return { subscribe };
 });
-const channel = vi.fn((_name: string) => ({ on }));
+const channel = vi.fn((...args: string[]) => ({ on, args }));
 vi.mock("@/lib/supabase/client", () => ({
   createBrowserSupabase: () => ({ channel, removeChannel }),
 }));
