@@ -1,26 +1,95 @@
 @import "tailwindcss";
+@import "@fontsource-variable/fraunces";
+@import "@fontsource-variable/inter";
 
+/* Design tokens from docs/04-design-brief.md */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #fbf6ee;
+  --surface: #ffffff;
+  --surface-alt: #f3ebdd;
+  --ink: #22201c;
+  --ink-muted: #5f584e;
+  --pine: #1f4d3a;
+  --pine-hover: #173b2d;
+  --on-pine: #ffffff;
+  --cranberry: #a8323f;
+  --gold: #8a5a0f;
+  --denim: #2f5486;
+  --sage: #dce8df;
+  --success: #1e6b45;
+  --error: #b3261e;
+  --on-error: #ffffff;
+  --border: #e3d9c8;
+  --focus: #2f5486;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #16140f;
+    --surface: #1f1c16;
+    --surface-alt: #2a261e;
+    --ink: #f3ede2;
+    --ink-muted: #bdb4a5;
+    --pine: #7fc4a0;
+    --pine-hover: #98d2b3;
+    --on-pine: #10241a;
+    --cranberry: #f0848e;
+    --gold: #e0b066;
+    --denim: #8fb4ea;
+    --sage: #24382c;
+    --success: #7fc4a0;
+    --error: #f2a29c;
+    --on-error: #2b0f0d;
+    --border: #3a352b;
+    --focus: #8fb4ea;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-alt: var(--surface-alt);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-pine: var(--pine);
+  --color-pine-hover: var(--pine-hover);
+  --color-on-pine: var(--on-pine);
+  --color-cranberry: var(--cranberry);
+  --color-gold: var(--gold);
+  --color-denim: var(--denim);
+  --color-sage: var(--sage);
+  --color-success: var(--success);
+  --color-error: var(--error);
+  --color-on-error: var(--on-error);
+  --color-border: var(--border);
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Fraunces Variable", Georgia, serif;
+  --radius-card: 12px;
+  --shadow-card:
+    0 1px 2px rgba(34, 32, 28, 0.08), 0 4px 12px rgba(34, 32, 28, 0.06);
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+}
+
+:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
 }
