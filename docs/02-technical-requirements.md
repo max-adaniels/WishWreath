@@ -29,8 +29,11 @@ App address: the default Vercel domain (for example `wishwreath.vercel.app`, sub
 - Email + password only. No social login, no magic-link-only login, no anonymous browsing.
 - Email confirmation mandatory before any data access.
 - Password: ≥ 8 characters (owner's choice; set Supabase minimum length to 8), rejected if in the HaveIBeenPwned k-anonymity range check.
-- Rate limits: 5 failed logins per 15 min per account and per IP; sign-up and reset requests 5/hour/IP.
-- Session: HttpOnly, Secure, SameSite=Lax cookies; 14-day inactivity expiry; "log out everywhere".
+- Rate limits: **decided in Phase 2: use Supabase Auth's built-in limits** (Authentication, Rate Limits in the dashboard) instead of our own counter. The publishable key is public, so anyone can call Supabase's login endpoint directly and skip any lockout we build in the web form; only Supabase's own limits protect that endpoint. Our defences are therefore: those limits, 8+ character passwords checked against breached-password lists, and identical error messages. Add Supabase's CAPTCHA (Turnstile) later if abuse ever appears.
+- Session: Supabase auth cookies, `SameSite=Lax`, `Secure` in production, `Max-Age` 14 days; the middleware re-sets them on every visit, so the 14 days run from the last visit. (Supabase Pro has a dedicated inactivity timeout; the free plan does not.) "Sign out of all devices" calls `signOut({ scope: "global" })`.
+- Email links: confirm-sign-up and reset-password emails link to `/auth/confirm?token_hash=...`, which works from any device. This needs the email templates edited once in Supabase; see `supabase-email-templates.md`.
+- Breached-password check: the first 5 characters of the password's SHA-1 are sent to the Have I Been Pwned range API (the password never leaves the server); if that service is down, sign-up still works.
+- Identical responses: sign-up for an existing address, reset for an unknown address, and a wrong password all look the same to the visitor.
 - Optional TOTP second factor (F15).
 - Every Circle route checks membership on the server and the database repeats the check via RLS (defence in depth).
 - Generic error text for login, reset, sign-up and invalid invites so accounts and Circles cannot be enumerated.

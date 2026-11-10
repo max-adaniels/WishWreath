@@ -1,5 +1,6 @@
 import clsx from "clsx";
-import type { ButtonHTMLAttributes } from "react";
+import Link from "next/link";
+import type { ButtonHTMLAttributes, ComponentProps } from "react";
 
 type Variant = "primary" | "secondary" | "destructive";
 
@@ -9,6 +10,14 @@ const styles: Record<Variant, string> = {
     "bg-surface text-pine border-[1.5px] border-pine hover:bg-surface-alt",
   destructive: "bg-error text-on-error hover:opacity-90",
 };
+
+export function buttonClasses(variant: Variant = "primary", fullWidth = false) {
+  return clsx(
+    "inline-flex h-12 min-w-11 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
+    styles[variant],
+    fullWidth && "w-full",
+  );
+}
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   variant?: Variant;
@@ -25,12 +34,27 @@ export function Button({
   return (
     <button
       type={type}
-      className={clsx(
-        "inline-flex h-12 min-w-11 items-center justify-center gap-2 rounded-xl px-5 text-base font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40",
-        styles[variant],
-        fullWidth && "w-full",
-        className,
-      )}
+      className={clsx(buttonClasses(variant, fullWidth), className)}
+      {...props}
+    />
+  );
+}
+
+export type ButtonLinkProps = ComponentProps<typeof Link> & {
+  variant?: Variant;
+  fullWidth?: boolean;
+};
+
+/** A link that looks like a button (for navigation, not actions). */
+export function ButtonLink({
+  variant = "primary",
+  fullWidth = false,
+  className,
+  ...props
+}: ButtonLinkProps) {
+  return (
+    <Link
+      className={clsx(buttonClasses(variant, fullWidth), className)}
       {...props}
     />
   );
