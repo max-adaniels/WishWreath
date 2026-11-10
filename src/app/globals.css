@@ -18,6 +18,7 @@
   --sage: #dce8df;
   --success: #1e6b45;
   --error: #b3261e;
+  --on-error: #ffffff;
   --border: #e3d9c8;
   --focus: #2f5486;
 }
@@ -38,6 +39,7 @@
     --sage: #24382c;
     --success: #7fc4a0;
     --error: #f2a29c;
+    --on-error: #2b0f0d;
     --border: #3a352b;
     --focus: #8fb4ea;
   }
@@ -58,6 +60,7 @@
   --color-sage: var(--sage);
   --color-success: var(--success);
   --color-error: var(--error);
+  --color-on-error: var(--on-error);
   --color-border: var(--border);
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Fraunces Variable", Georgia, serif;

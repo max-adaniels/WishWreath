@@ -7,7 +7,7 @@ const styles: Record<Variant, string> = {
   primary: "bg-pine text-on-pine hover:bg-pine-hover",
   secondary:
     "bg-surface text-pine border-[1.5px] border-pine hover:bg-surface-alt",
-  destructive: "bg-error text-white hover:opacity-90",
+  destructive: "bg-error text-on-error hover:opacity-90",
 };
 
 export type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {

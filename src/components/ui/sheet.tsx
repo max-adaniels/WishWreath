@@ -13,8 +13,10 @@ type SheetProps = {
 /** Bottom sheet on phones, centred modal from 640px. Native <dialog> gives focus trap and Esc. */
 export function Sheet({ open, onClose, title, children }: SheetProps) {
   const ref = useRef<HTMLDialogElement>(null);
+  const openRef = useRef(open);
 
   useEffect(() => {
+    openRef.current = open;
     const dialog = ref.current;
     if (!dialog) return;
     if (open && !dialog.open) dialog.showModal();
@@ -24,7 +26,10 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
   return (
     <dialog
       ref={ref}
-      onClose={onClose}
+      onClose={() => {
+        // Ignore the close event caused by our own dialog.close() when the parent closed us.
+        if (openRef.current) onClose();
+      }}
       aria-label={title}
       className="m-0 mt-auto w-full max-w-none rounded-t-2xl bg-surface p-4 text-ink backdrop:bg-black/40 sm:m-auto sm:max-w-[480px] sm:rounded-2xl"
     >
