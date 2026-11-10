@@ -107,18 +107,28 @@ export async function createInviteAction(
   };
 }
 
-export async function revokeInviteAction(formData: FormData) {
+/** What the confirm dialog needs back: an error to show, or a message for the toast. */
+export type ActionResult = { error?: string; message?: string };
+
+export async function revokeInviteAction(
+  formData: FormData,
+): Promise<ActionResult> {
   const circleId = idSchema.safeParse(field(formData, "circleId"));
   const inviteId = idSchema.safeParse(field(formData, "inviteId"));
-  if (!circleId.success || !inviteId.success) return;
+  if (!circleId.success || !inviteId.success) return { error: GENERIC };
 
   const supabase = await createClient();
-  await supabase
+  const { data, error } = await supabase
     .from("circle_invites")
     .update({ revoked_at: new Date().toISOString() })
     .eq("id", inviteId.data)
-    .eq("circle_id", circleId.data);
+    .eq("circle_id", circleId.data)
+    .select("id");
+  if (error || !data?.length) {
+    return { error: "Couldn't revoke that link. Please try again." };
+  }
   revalidatePath(`/circles/${circleId.data}/settings`);
+  return { message: "Link revoked" };
 }
 
 export async function joinCircleAction(
@@ -138,38 +148,54 @@ export async function joinCircleAction(
   redirect(`/circles/${data}`);
 }
 
-export async function removeMemberAction(formData: FormData) {
+export async function removeMemberAction(
+  formData: FormData,
+): Promise<ActionResult> {
   const circleId = idSchema.safeParse(field(formData, "circleId"));
   const userId = idSchema.safeParse(field(formData, "userId"));
-  if (!circleId.success || !userId.success) return;
+  if (!circleId.success || !userId.success) return { error: GENERIC };
 
   const supabase = await createClient();
-  await supabase
+  const { data, error } = await supabase
     .from("circle_members")
     .delete()
     .eq("circle_id", circleId.data)
-    .eq("user_id", userId.data);
+    .eq("user_id", userId.data)
+    .select("user_id");
+  // The database only lets the owner remove ordinary members; zero rows means it refused.
+  if (error || !data?.length) {
+    return { error: "Couldn't remove that member. Please try again." };
+  }
   revalidatePath(`/circles/${circleId.data}`, "layout");
+  return { message: "Member removed" };
 }
 
-export async function leaveCircleAction(formData: FormData) {
+export async function leaveCircleAction(
+  formData: FormData,
+): Promise<ActionResult> {
   const circleId = idSchema.safeParse(field(formData, "circleId"));
-  if (!circleId.success) return;
+  if (!circleId.success) return { error: GENERIC };
 
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) return;
+  if (!user) return { error: GENERIC };
 
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("circle_members")
     .delete()
     .eq("circle_id", circleId.data)
     .eq("user_id", user.id)
     .select("user_id");
-  // Owners are refused by the database; leave them where they are.
-  if (data?.length) redirect("/circles");
+  // Owners are refused by the database, so they must hand the Circle over first.
+  if (error || !data?.length) {
+    return {
+      error:
+        "You can't leave while you own this Circle. Hand it to someone else in Settings first.",
+    };
+  }
+  redirect("/circles");
 }
 
 export async function transferOwnershipAction(

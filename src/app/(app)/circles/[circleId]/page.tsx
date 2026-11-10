@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { ConfirmForm } from "@/components/circles/confirm-form";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
-import { leaveCircleAction } from "@/lib/circles/actions";
+import { leaveCircleAction, removeMemberAction } from "@/lib/circles/actions";
 import { describeActivity, type FeedRow } from "@/lib/circles/feed";
 import { idSchema } from "@/lib/circles/validation";
 import { formatDateTime } from "@/lib/format";
@@ -134,6 +134,17 @@ export default async function CirclePage({
                     <span className="rounded-full bg-surface-alt px-3 py-1 text-sm font-semibold text-pine">
                       Owner
                     </span>
+                  )}
+                  {isOwner && m.role === "member" && (
+                    <ConfirmForm
+                      compact
+                      triggerLabel="Remove"
+                      title={`Remove ${m.profiles?.display_name ?? "this member"}?`}
+                      description="They lose access to this Circle straight away and their wishes here are deleted. They can rejoin with a new invite link."
+                      confirmLabel="Remove member"
+                      action={removeMemberAction}
+                      fields={{ circleId, userId: m.user_id }}
+                    />
                   )}
                 </li>
               ))}
