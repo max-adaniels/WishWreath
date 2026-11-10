@@ -31,7 +31,7 @@ export function Sheet({ open, onClose, title, children }: SheetProps) {
         if (openRef.current) onClose();
       }}
       aria-label={title}
-      className="m-0 mt-auto w-full max-w-none rounded-t-2xl bg-surface p-4 text-ink backdrop:bg-black/40 sm:m-auto sm:max-w-[480px] sm:rounded-2xl"
+      className="m-0 mt-auto max-h-[90dvh] w-full max-w-none overflow-y-auto rounded-t-2xl bg-surface p-4 text-ink backdrop:bg-black/40 sm:m-auto sm:max-h-[90dvh] sm:max-w-[480px] sm:rounded-2xl"
     >
       <div className="mb-3 flex items-center justify-between">
         <h2 className="text-[22px] font-semibold leading-7">{title}</h2>
