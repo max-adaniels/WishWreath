@@ -138,7 +138,9 @@ describe("invite links and joining", () => {
   it("an anonymous visitor cannot join", async () => {
     await makeInvite("t1");
     await asAnon(c.db);
-    expect(await fails(c.db, "select join_circle('t1')")).toMatch(/invalid/);
+    expect(await fails(c.db, "select join_circle('t1')")).toMatch(
+      /permission denied/i,
+    );
   });
 
   it("only the owner can see or create invites", async () => {
