@@ -197,3 +197,25 @@ describe("circles and membership", () => {
     ).toMatch(/foreign key/i);
   });
 });
+
+describe("DELETE ... RETURNING as the app uses it", () => {
+  it("a leaving member still gets their deleted row back", async () => {
+    await as(c.db, c.users.bob);
+    const r = await rows(
+      c.db,
+      "delete from circle_members where circle_id = $1 and user_id = $2 returning user_id",
+      [c.circleId, c.users.bob],
+    );
+    expect(r.length).toBe(1);
+  });
+
+  it("the owner deleting the circle gets the deleted row back", async () => {
+    await as(c.db, c.users.alice);
+    const r = await rows(
+      c.db,
+      "delete from circles where id = $1 returning id",
+      [c.circleId],
+    );
+    expect(r.length).toBe(1);
+  });
+});

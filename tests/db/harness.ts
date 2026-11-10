@@ -35,7 +35,7 @@ export async function as(db: PGlite, userId: string | null) {
 export async function asAnon(db: PGlite) {
   await db.exec("reset role");
   await db.query("select set_config('request.jwt.claim.sub', '', false)");
-  await db.exec("set role authenticated");
+  await db.exec("set role anon");
 }
 
 /** Runs a statement that should fail; returns the error message, or null if it succeeded. */
