@@ -1,4 +1,5 @@
 import { Gift, Home as HomeIcon, Shirt, BookOpen } from "lucide-react";
+import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
 const categories = [
@@ -41,9 +42,14 @@ export default function Home() {
           </ul>
         </Card>
 
-        <p className="mt-6 text-sm text-ink-muted">
-          Sign-up and login arrive in the next build phase.
-        </p>
+        <div className="mt-6 flex flex-col gap-3">
+          <ButtonLink href="/signup" fullWidth>
+            Create account
+          </ButtonLink>
+          <ButtonLink href="/login" variant="secondary" fullWidth>
+            Sign in
+          </ButtonLink>
+        </div>
       </main>
     </>
   );

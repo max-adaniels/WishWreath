@@ -49,8 +49,8 @@ Every wish item has exactly one category:
 - **Story:** As a member, I want to sign in and out safely and recover my password.
 - **Acceptance:**
   - All app pages except those listed for Visitors redirect to login.
-  - Failed logins are rate-limited (5 attempts / 15 min per account and per IP) with a neutral error message.
-  - Sessions expire after 14 days of inactivity; "Log out everywhere" available.
+  - Failed logins are rate-limited by Supabase Auth's built-in per-IP limits (see 02 §3) and always show the same neutral error message.
+  - The session cookie lasts 14 days from the last visit; "Sign out of all devices" is available on the Account page.
   - Password reset by emailed one-time link valid 1 h.
 - **Priority:** Must
 
