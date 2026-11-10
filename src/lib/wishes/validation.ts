@@ -46,21 +46,27 @@ export function parseWishForm(formData: FormData): WishParse {
   const urls = formData.getAll("linkUrl").map((v) => String(v));
   const labels = formData.getAll("linkLabel").map((v) => String(v));
   const links: WishInput["links"] = [];
+  const linkProblems: string[] = [];
   urls.forEach((rawUrl, i) => {
     const rawLabel = labels[i] ?? "";
     if (!rawUrl.trim() && !rawLabel.trim()) return; // blank row, ignore
     const url = normalizeUrl(rawUrl);
     const label = labelSchema.safeParse(rawLabel);
     if (!url) {
-      errors.links = `Link ${i + 1} needs a web address that starts with http or https`;
+      linkProblems.push(
+        `Link ${i + 1} needs a web address that starts with http or https`,
+      );
     } else if (!label.success) {
-      errors.links = `Link ${i + 1}: label must be 40 characters or fewer`;
+      linkProblems.push(`Link ${i + 1}: label must be 40 characters or fewer`);
     } else {
       links.push({ url, label: label.data || null });
     }
   });
-  if (links.length > MAX_LINKS)
-    errors.links = `You can add up to ${MAX_LINKS} links`;
+  if (links.length > MAX_LINKS) {
+    linkProblems.push(`You can add up to ${MAX_LINKS} links`);
+  }
+  // Report every bad link at once, so fixing one doesn't reveal the next.
+  if (linkProblems.length > 0) errors.links = linkProblems.join(". ");
 
   if (
     Object.keys(errors).length > 0 ||

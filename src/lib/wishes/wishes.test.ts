@@ -142,6 +142,23 @@ describe("parseWishForm", () => {
     });
   });
 
+  it("names every invalid link at once, not just the last", () => {
+    const r = parseWishForm(
+      form({
+        title: "Boots",
+        category: "wear",
+        linkUrl: ["javascript:x", "https://ok.test/a", "ftp://y.test"],
+        linkLabel: ["", "", ""],
+      }),
+    );
+    expect(r.ok).toBe(false);
+    if (!r.ok) {
+      expect(r.fieldErrors.links).toContain("Link 1 needs");
+      expect(r.fieldErrors.links).toContain("Link 3 needs");
+      expect(r.fieldErrors.links).not.toContain("Link 2");
+    }
+  });
+
   it("reports one problem per field", () => {
     const r = parseWishForm(
       form({
