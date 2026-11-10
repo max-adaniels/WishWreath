@@ -99,15 +99,18 @@ export default async function CirclePage({
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[3fr_2fr]">
         <div className="flex flex-col gap-6">
-          <Card className="flex items-center gap-3">
+          <Link
+            href={`/circles/${circleId}/my-list`}
+            className="flex min-h-16 items-center gap-3 rounded-card bg-surface p-4 shadow-card dark:border dark:border-border"
+          >
             <Gift size={24} aria-hidden="true" className="text-cranberry" />
-            <div>
-              <p className="font-semibold">My list</p>
-              <p className="text-sm text-ink-muted">
-                Adding your wishes arrives in the next build phase.
-              </p>
-            </div>
-          </Card>
+            <span>
+              <span className="block font-semibold">My list</span>
+              <span className="block text-sm text-ink-muted">
+                Add what you&apos;d like, with links to where to find it.
+              </span>
+            </span>
+          </Link>
 
           <section aria-labelledby="members-heading">
             <h2
@@ -122,14 +125,21 @@ export default async function CirclePage({
                   key={m.user_id}
                   className="flex items-center justify-between rounded-card bg-surface p-4 shadow-card dark:border dark:border-border"
                 >
-                  <span className="font-semibold">
+                  <Link
+                    href={
+                      m.user_id === user.id
+                        ? `/circles/${circleId}/my-list`
+                        : `/circles/${circleId}/members/${m.user_id}`
+                    }
+                    className="flex min-h-11 flex-1 items-center font-semibold text-pine underline"
+                  >
                     {m.profiles?.display_name ?? "Member"}
                     {m.user_id === user.id && (
-                      <span className="ml-2 text-sm font-normal text-ink-muted">
+                      <span className="ml-2 text-sm font-normal text-ink-muted no-underline">
                         (you)
                       </span>
                     )}
-                  </span>
+                  </Link>
                   {m.role === "owner" && (
                     <span className="rounded-full bg-surface-alt px-3 py-1 text-sm font-semibold text-pine">
                       Owner
