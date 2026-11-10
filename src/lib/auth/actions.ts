@@ -63,6 +63,7 @@ export async function signUpAction(
   const parsed = signUpSchema.safeParse({
     ...values,
     password: field(formData, "password"),
+    confirm: field(formData, "confirm"),
   });
   if (!parsed.success)
     return { fieldErrors: fieldErrors(parsed.error), values };

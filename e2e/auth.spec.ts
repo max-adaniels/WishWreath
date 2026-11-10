@@ -48,6 +48,35 @@ test.describe("form validation (no account needed)", () => {
     await expect(page.getByLabel("Email")).toHaveValue("not-an-email");
   });
 
+  test("sign-up rejects a confirm password that does not match", async ({
+    page,
+  }) => {
+    await page.goto("/signup");
+    await page.getByLabel("Your name").fill("Sam");
+    await page.getByLabel("Email").fill("sam@example.test");
+    await page
+      .getByLabel("Password", { exact: true })
+      .fill("a-long-passphrase-1");
+    await page.getByLabel("Confirm password").fill("a-long-passphrase-2");
+    await page.getByRole("button", { name: "Create account" }).click();
+
+    await expect(page.getByText("The passwords do not match")).toBeVisible();
+    await expect(page).toHaveURL(/\/signup$/);
+  });
+
+  test("one checkbox shows both password fields on sign-up", async ({
+    page,
+  }) => {
+    await page.goto("/signup");
+    const pw = page.getByLabel("Password", { exact: true });
+    const confirm = page.getByLabel("Confirm password");
+    await expect(pw).toHaveAttribute("type", "password");
+    await expect(confirm).toHaveAttribute("type", "password");
+    await page.getByLabel("Show passwords").check();
+    await expect(pw).toHaveAttribute("type", "text");
+    await expect(confirm).toHaveAttribute("type", "text");
+  });
+
   test("sign-in asks for both fields", async ({ page }) => {
     await page.goto("/login");
     await page.getByRole("button", { name: "Sign in" }).click();

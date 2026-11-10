@@ -18,11 +18,17 @@ export const nameSchema = z
   .min(1, "Enter your name")
   .max(50, "Use 50 characters or fewer");
 
-export const signUpSchema = z.object({
-  name: nameSchema,
-  email: emailSchema,
-  password: passwordSchema,
-});
+export const signUpSchema = z
+  .object({
+    name: nameSchema,
+    email: emailSchema,
+    password: passwordSchema,
+    confirm: z.string(),
+  })
+  .refine((v) => v.password === v.confirm, {
+    path: ["confirm"],
+    message: "The passwords do not match",
+  });
 
 export const signInSchema = z.object({
   email: emailSchema,

@@ -68,11 +68,13 @@ describe("validation", () => {
       name: "  Sam  ",
       email: "  Sam@Example.COM ",
       password: "12345678",
+      confirm: "12345678",
     });
     expect(r).toEqual({
       name: "Sam",
       email: "sam@example.com",
       password: "12345678",
+      confirm: "12345678",
     });
   });
 
@@ -82,6 +84,7 @@ describe("validation", () => {
         name: "a",
         email: "a@b.co",
         password: "1234567",
+        confirm: "1234567",
       }).success,
     ).toBe(false);
     expect(
@@ -89,6 +92,7 @@ describe("validation", () => {
         name: "a",
         email: "a@b.co",
         password: "x".repeat(8),
+        confirm: "x".repeat(8),
       }).success,
     ).toBe(true);
     expect(
@@ -96,12 +100,13 @@ describe("validation", () => {
         name: "a",
         email: "a@b.co",
         password: "x".repeat(73),
+        confirm: "x".repeat(73),
       }).success,
     ).toBe(false);
   });
 
   it("rejects bad emails and empty or long names", () => {
-    const base = { password: "12345678" };
+    const base = { password: "12345678", confirm: "12345678" };
     expect(
       signUpSchema.safeParse({ ...base, name: "a", email: "nope" }).success,
     ).toBe(false);
@@ -114,8 +119,34 @@ describe("validation", () => {
     ).toBe(false);
   });
 
+  it("sign-up requires the confirm password to match", () => {
+    const base = {
+      name: "Sam",
+      email: "sam@example.com",
+      password: "12345678",
+    };
+    expect(
+      signUpSchema.safeParse({ ...base, confirm: "12345678" }).success,
+    ).toBe(true);
+
+    const mismatch = signUpSchema.safeParse({ ...base, confirm: "12345679" });
+    expect(mismatch.success).toBe(false);
+    if (!mismatch.success) {
+      expect(fieldErrors(mismatch.error)).toEqual({
+        confirm: "The passwords do not match",
+      });
+    }
+
+    expect(signUpSchema.safeParse(base).success).toBe(false); // confirm missing
+  });
+
   it("reports one message per field", () => {
-    const r = signUpSchema.safeParse({ name: "", email: "x", password: "1" });
+    const r = signUpSchema.safeParse({
+      name: "",
+      email: "x",
+      password: "1",
+      confirm: "1",
+    });
     expect(r.success).toBe(false);
     if (!r.success) {
       expect(Object.keys(fieldErrors(r.error)).sort()).toEqual([

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import { signUpAction } from "@/lib/auth/actions";
 import { Input } from "@/components/ui/input";
 import { FormMessage } from "./form-message";
@@ -9,6 +9,7 @@ import { SubmitButton } from "./submit-button";
 
 export function SignUpForm({ next }: { next: string }) {
   const [state, action] = useActionState(signUpAction, undefined);
+  const [show, setShow] = useState(false);
   return (
     <form action={action} className="flex flex-col gap-4" noValidate>
       <input type="hidden" name="next" value={next} />
@@ -38,8 +39,28 @@ export function SignUpForm({ next }: { next: string }) {
         autoComplete="new-password"
         error={state?.fieldErrors?.password}
         helper="At least 8 characters."
+        showToggle={false}
+        visible={show}
         required
       />
+      <PasswordInput
+        label="Confirm password"
+        name="confirm"
+        autoComplete="new-password"
+        error={state?.fieldErrors?.confirm}
+        showToggle={false}
+        visible={show}
+        required
+      />
+      <label className="flex items-center gap-2 text-sm text-ink-muted">
+        <input
+          type="checkbox"
+          checked={show}
+          onChange={(e) => setShow(e.target.checked)}
+          className="h-4 w-4"
+        />
+        Show passwords
+      </label>
       <SubmitButton pendingText="Creating account…">
         Create account
       </SubmitButton>
