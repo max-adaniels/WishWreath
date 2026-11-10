@@ -1,0 +1,201 @@
+import Link from "next/link";
+import { notFound, redirect } from "next/navigation";
+import {
+  DeleteCircleForm,
+  RenameForm,
+  TransferForm,
+} from "@/components/circles/circle-forms";
+import { ConfirmForm } from "@/components/circles/confirm-form";
+import { NewInviteForm } from "@/components/circles/new-invite-form";
+import { Card } from "@/components/ui/card";
+import { removeMemberAction, revokeInviteAction } from "@/lib/circles/actions";
+import { inviteStatus, type InviteRow } from "@/lib/circles/invite";
+import { idSchema } from "@/lib/circles/validation";
+import { formatDate } from "@/lib/format";
+import { createClient } from "@/lib/supabase/server";
+
+export const metadata = { title: "Circle settings · Wishwreath" };
+
+type InviteRecord = InviteRow & { id: string; created_at: string };
+type MemberRow = {
+  user_id: string;
+  role: "owner" | "member";
+  profiles: { display_name: string } | null;
+};
+
+const STATUS_LABEL = {
+  active: "Active",
+  expired: "Expired",
+  revoked: "Revoked",
+  full: "Used up",
+} as const;
+
+export default async function SettingsPage({
+  params,
+}: {
+  params: Promise<{ circleId: string }>;
+}) {
+  const { circleId } = await params;
+  if (!idSchema.safeParse(circleId).success) notFound();
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  const { data: circle } = await supabase
+    .from("circles")
+    .select("id, name, owner_id")
+    .eq("id", circleId)
+    .maybeSingle();
+  if (!circle || !user) notFound();
+  if (circle.owner_id !== user.id) redirect(`/circles/${circleId}`);
+
+  const [{ data: inviteData }, { data: memberData }] = await Promise.all([
+    supabase
+      .from("circle_invites")
+      .select("id, created_at, expires_at, use_count, max_uses, revoked_at")
+      .eq("circle_id", circleId)
+      .order("created_at", { ascending: false })
+      .limit(20),
+    supabase
+      .from("circle_members")
+      .select("user_id, role, profiles(display_name)")
+      .eq("circle_id", circleId)
+      .order("joined_at"),
+  ]);
+  const invites = (inviteData ?? []) as InviteRecord[];
+  const members = (memberData ?? []) as unknown as MemberRow[];
+  const others = members
+    .filter((m) => m.user_id !== user.id)
+    .map((m) => ({
+      id: m.user_id,
+      name: m.profiles?.display_name ?? "Member",
+    }));
+  const now = new Date();
+
+  return (
+    <div className="mx-auto flex max-w-[640px] flex-col gap-6">
+      <div>
+        <p className="text-sm">
+          <Link
+            href={`/circles/${circleId}`}
+            className="font-semibold text-pine underline"
+          >
+            {circle.name}
+          </Link>
+        </p>
+        <h1 className="mt-2 text-[28px] font-semibold leading-[34px]">
+          Circle settings
+        </h1>
+      </div>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-[22px] font-semibold leading-7">Name</h2>
+        <RenameForm circleId={circleId} name={circle.name} />
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-[22px] font-semibold leading-7">Invite links</h2>
+        <p className="text-ink-muted">
+          Anyone with a link can join after signing in. Links stop working when
+          they expire, run out, or you revoke them.
+        </p>
+        <NewInviteForm circleId={circleId} circleName={circle.name} />
+
+        {invites.length === 0 ? (
+          <p className="text-ink-muted">No invite links yet.</p>
+        ) : (
+          <ul className="flex flex-col gap-2">
+            {invites.map((inv) => {
+              const status = inviteStatus(inv, now);
+              return (
+                <li
+                  key={inv.id}
+                  className="flex items-center justify-between gap-3 rounded-xl bg-surface-alt p-3"
+                >
+                  <div className="text-sm">
+                    <p className="font-semibold">
+                      {STATUS_LABEL[status]}
+                      <span className="ml-2 font-normal text-ink-muted">
+                        {inv.use_count} of {inv.max_uses} used
+                      </span>
+                    </p>
+                    <p className="text-ink-muted">
+                      Made {formatDate(inv.created_at, now)} · expires{" "}
+                      {formatDate(inv.expires_at, now)}
+                    </p>
+                  </div>
+                  {status === "active" && (
+                    <ConfirmForm
+                      compact
+                      triggerLabel="Revoke"
+                      title="Revoke this link?"
+                      description="People who haven't used it yet won't be able to join with it. Anyone already in stays in."
+                      confirmLabel="Revoke link"
+                      action={revokeInviteAction}
+                      fields={{ circleId, inviteId: inv.id }}
+                    />
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-[22px] font-semibold leading-7">Members</h2>
+        <ul className="flex flex-col gap-2">
+          {members.map((m) => (
+            <li
+              key={m.user_id}
+              className="flex items-center justify-between gap-3 rounded-xl bg-surface-alt p-3"
+            >
+              <span className="font-semibold">
+                {m.profiles?.display_name ?? "Member"}
+                {m.user_id === user.id && (
+                  <span className="ml-2 text-sm font-normal text-ink-muted">
+                    (you)
+                  </span>
+                )}
+              </span>
+              {m.role === "owner" ? (
+                <span className="rounded-full bg-surface px-3 py-1 text-sm font-semibold text-pine">
+                  Owner
+                </span>
+              ) : (
+                <ConfirmForm
+                  compact
+                  triggerLabel="Remove"
+                  title={`Remove ${m.profiles?.display_name ?? "this member"}?`}
+                  description="They lose access to this Circle straight away and their wishes here are deleted. They can rejoin with a new invite link."
+                  confirmLabel="Remove member"
+                  action={removeMemberAction}
+                  fields={{ circleId, userId: m.user_id }}
+                />
+              )}
+            </li>
+          ))}
+        </ul>
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-[22px] font-semibold leading-7">
+          Hand over this Circle
+        </h2>
+        <TransferForm circleId={circleId} members={others} />
+      </Card>
+
+      <Card className="flex flex-col gap-4 border border-error">
+        <h2 className="text-[22px] font-semibold leading-7 text-error">
+          Danger zone
+        </h2>
+        <p className="text-ink-muted">
+          Deleting the Circle removes every member&apos;s wishes and the
+          activity history. This can&apos;t be undone.
+        </p>
+        <DeleteCircleForm circleId={circleId} circleName={circle.name} />
+      </Card>
+    </div>
+  );
+}

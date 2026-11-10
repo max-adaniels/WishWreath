@@ -1,7 +1,8 @@
 "use server";
 
-import { cookies, headers } from "next/headers";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { getOrigin as origin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
 import { isPasswordPwned } from "./pwned";
 import { safeNext } from "./redirect";
@@ -15,6 +16,7 @@ import {
 } from "./validation";
 
 const PENDING_EMAIL_COOKIE = "pending_email";
+const PENDING_NEXT_COOKIE = "pending_next";
 const BREACHED =
   "That password has appeared in a known data breach. Choose a different one.";
 const TOO_MANY = "Too many attempts. Please wait a while and try again.";
@@ -22,15 +24,6 @@ const TOO_MANY = "Too many attempts. Please wait a while and try again.";
 function field(formData: FormData, name: string): string {
   const v = formData.get(name);
   return typeof v === "string" ? v : "";
-}
-
-async function origin(): Promise<string> {
-  const h = await headers();
-  const host = h.get("x-forwarded-host") ?? h.get("host") ?? "localhost:3000";
-  const proto =
-    h.get("x-forwarded-proto") ??
-    (host.startsWith("localhost") ? "http" : "https");
-  return `${proto}://${host}`;
 }
 
 function isRateLimited(error: { status?: number; code?: string }): boolean {
@@ -42,14 +35,18 @@ function isRateLimited(error: { status?: number; code?: string }): boolean {
 }
 
 /** Remembered for the "check your inbox" page so the address is never put in a URL. */
-async function rememberPendingEmail(email: string) {
-  (await cookies()).set(PENDING_EMAIL_COOKIE, email, {
+async function rememberPendingEmail(email: string, next = "/circles") {
+  const store = await cookies();
+  const options = {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
+    sameSite: "lax" as const,
     maxAge: 60 * 60,
     path: "/",
-  });
+  };
+  store.set(PENDING_EMAIL_COOKIE, email, options);
+  // Remember where they were headed (for example an invite link) so "send again" keeps it.
+  store.set(PENDING_NEXT_COOKIE, next, options);
 }
 
 export async function signUpAction(
@@ -100,7 +97,7 @@ export async function signUpAction(
     };
   }
 
-  await rememberPendingEmail(email);
+  await rememberPendingEmail(email, next);
   redirect("/verify-email");
 }
 
@@ -122,7 +119,7 @@ export async function signInAction(
 
   if (error) {
     if (error.code === "email_not_confirmed") {
-      await rememberPendingEmail(email);
+      await rememberPendingEmail(email, safeNext(field(formData, "next")));
       redirect("/verify-email");
     }
     if (isRateLimited(error)) return { error: TOO_MANY, values };
@@ -152,15 +149,17 @@ export async function forgotPasswordAction(
 }
 
 export async function resendConfirmationAction(): Promise<FormState> {
-  const email = (await cookies()).get(PENDING_EMAIL_COOKIE)?.value;
+  const store = await cookies();
+  const email = store.get(PENDING_EMAIL_COOKIE)?.value;
   if (!email) return { error: "Please start again from the sign-up page." };
+  const next = safeNext(store.get(PENDING_NEXT_COOKIE)?.value);
 
   const supabase = await createClient();
   const { error } = await supabase.auth.resend({
     type: "signup",
     email,
     options: {
-      emailRedirectTo: `${await origin()}/auth/confirm?next=%2Fcircles`,
+      emailRedirectTo: `${await origin()}/auth/confirm?next=${encodeURIComponent(next)}`,
     },
   });
   if (error && isRateLimited(error)) return { error: TOO_MANY };
