@@ -38,7 +38,7 @@ export default async function Home({
   const { deleted } = await searchParams;
   return (
     <main id="main">
-      <section className="night px-4 pb-20 pt-[max(env(safe-area-inset-top),32px)] text-center sm:px-6">
+      <section className="night px-4 pb-20 safe-top text-center sm:px-6">
         <div className="relative mx-auto flex max-w-[480px] flex-col items-center">
           {deleted && (
             <div className="mb-6 w-full text-left">

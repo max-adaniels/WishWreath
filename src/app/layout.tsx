@@ -10,7 +10,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Wishwreath",
-    statusBarStyle: "black",
+    statusBarStyle: "black-translucent",
   },
   other: { "apple-mobile-web-app-capable": "yes" },
 };
