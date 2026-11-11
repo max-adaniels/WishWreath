@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ConfirmForm } from "@/components/circles/confirm-form";
 import { ItemDialog } from "@/components/wishes/item-dialog";
 import { WishSections } from "@/components/wishes/wish-sections";
+import { SESSION_ENDED } from "@/lib/auth/session";
 import { idSchema } from "@/lib/circles/validation";
 import { createClient } from "@/lib/supabase/server";
 import { deleteWishAction } from "@/lib/wishes/actions";
@@ -27,7 +28,8 @@ export default async function MyListPage({
     .select("id, name")
     .eq("id", circleId)
     .maybeSingle();
-  if (!circle || !user) notFound();
+  if (!user) redirect(SESSION_ENDED);
+  if (!circle) notFound();
 
   // Your own list: items and links only. Whether anything has been bought is never fetched here.
   const items = await fetchWishes(supabase, circleId, user.id);

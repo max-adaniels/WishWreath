@@ -10,6 +10,7 @@ import { NewInviteForm } from "@/components/circles/new-invite-form";
 import { Card } from "@/components/ui/card";
 import { removeMemberAction, revokeInviteAction } from "@/lib/circles/actions";
 import { inviteStatus, type InviteRow } from "@/lib/circles/invite";
+import { SESSION_ENDED } from "@/lib/auth/session";
 import { idSchema } from "@/lib/circles/validation";
 import { formatDate } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -47,7 +48,8 @@ export default async function SettingsPage({
     .select("id, name, owner_id")
     .eq("id", circleId)
     .maybeSingle();
-  if (!circle || !user) notFound();
+  if (!user) redirect(SESSION_ENDED);
+  if (!circle) notFound();
   if (circle.owner_id !== user.id) redirect(`/circles/${circleId}`);
 
   const [{ data: inviteData }, { data: memberData }] = await Promise.all([

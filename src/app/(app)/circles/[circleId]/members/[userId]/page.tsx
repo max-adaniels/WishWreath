@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { BoughtButton } from "@/components/purchases/bought-button";
 import { WishSections } from "@/components/wishes/wish-sections";
+import { SESSION_ENDED } from "@/lib/auth/session";
 import { idSchema } from "@/lib/circles/validation";
 import { formatDate } from "@/lib/format";
 import { buyerLabel, canUndo, type Purchase } from "@/lib/purchases/status";
@@ -29,7 +30,7 @@ export default async function MemberListPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  if (!user) notFound();
+  if (!user) redirect(SESSION_ENDED);
   if (userId === user.id) redirect(`/circles/${circleId}/my-list`);
 
   // Non-members get nothing back from either query, so they see a 404.
