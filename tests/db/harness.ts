@@ -28,7 +28,21 @@ export async function as(db: PGlite, userId: string | null) {
   await db.query("select set_config('request.jwt.claim.sub', $1, false)", [
     userId ?? "",
   ]);
+  // Plain sign-ins carry no assurance level; two-factor tests use asLevel() below.
+  await db.query("select set_config('request.jwt.claims', '', false)");
   if (userId) await db.exec("set role authenticated");
+}
+
+/** Act as a user whose session is at a given assurance level: "aal1" (password only) or "aal2" (plus code). */
+export async function asLevel(
+  db: PGlite,
+  userId: string,
+  level: "aal1" | "aal2",
+) {
+  await as(db, userId);
+  await db.query("select set_config('request.jwt.claims', $1, false)", [
+    JSON.stringify({ sub: userId, aal: level }),
+  ]);
 }
 
 /** Anonymous visitor: authenticated role, but no user id in the token. */
