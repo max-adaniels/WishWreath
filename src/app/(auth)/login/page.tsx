@@ -25,7 +25,9 @@ export default async function LoginPage({
         notice={
           reset
             ? "Your password was changed. Sign in with your new password."
-            : undefined
+            : error === "session"
+              ? "Your session ended, so please sign in again."
+              : undefined
         }
       />
       <p className="mt-6 text-sm">

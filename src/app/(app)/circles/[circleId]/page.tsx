@@ -1,12 +1,13 @@
 import { Gift, Settings } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { ConfirmForm } from "@/components/circles/confirm-form";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { leaveCircleAction, removeMemberAction } from "@/lib/circles/actions";
 import { describeActivity, type FeedRow } from "@/lib/circles/feed";
+import { SESSION_ENDED } from "@/lib/auth/session";
 import { idSchema } from "@/lib/circles/validation";
 import { formatDateTime } from "@/lib/format";
 import { createClient } from "@/lib/supabase/server";
@@ -40,7 +41,8 @@ export default async function CirclePage({
     .select("id, name, owner_id")
     .eq("id", circleId)
     .maybeSingle();
-  if (!circle || !user) notFound();
+  if (!user) redirect(SESSION_ENDED);
+  if (!circle) notFound();
 
   const [{ data: memberData }, { data: feedData }] = await Promise.all([
     supabase
