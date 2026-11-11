@@ -7,6 +7,7 @@ import type { FormState } from "@/lib/auth/state";
 import { verifyPassword } from "@/lib/auth/verify-password";
 import { fieldErrors } from "@/lib/auth/validation";
 import { getOrigin } from "@/lib/origin";
+import { secondStepDone } from "@/lib/mfa/guard";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 import {
@@ -31,6 +32,10 @@ async function currentUser() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  // A two-factor user who has not yet entered their code gets no access to account changes.
+  if (user && !(await secondStepDone(supabase, user))) {
+    return { supabase, user: null };
+  }
   return { supabase, user };
 }
 

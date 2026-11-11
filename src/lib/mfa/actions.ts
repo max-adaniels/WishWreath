@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import type { FormState } from "@/lib/auth/state";
 import { safeNext } from "@/lib/auth/redirect";
 import { createClient } from "@/lib/supabase/server";
+import { secondStepDone } from "./guard";
 import { parseAuthCode } from "./second-step";
 
 const GENERIC = "Something went wrong. Please try again.";
@@ -21,6 +22,12 @@ export type EnrollmentStart =
 /** Starts setting up an authenticator app: returns the QR code and the typed-in key. */
 export async function startEnrollmentAction(): Promise<EnrollmentStart> {
   const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user || !(await secondStepDone(supabase, user))) {
+    return { error: "Please sign in again." };
+  }
 
   // Clear any earlier, unfinished attempt so the new one doesn't clash with it.
   const { data: existing } = await supabase.auth.mfa.listFactors();
