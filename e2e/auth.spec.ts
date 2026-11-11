@@ -100,7 +100,8 @@ test.describe("form validation (no account needed)", () => {
     await page.getByRole("button", { name: "Send reset link" }).click();
     await expect(
       page.getByText("If that email has an account, we've sent a reset link."),
-    ).toBeVisible();
+      // This call goes to the real Supabase when run locally, whose response time varies.
+    ).toBeVisible({ timeout: 25_000 });
   });
 
   test("an expired email link shows a clear message", async ({ page }) => {
