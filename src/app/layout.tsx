@@ -1,10 +1,17 @@
 import type { Metadata, Viewport } from "next";
+import { RegisterServiceWorker } from "@/components/pwa/register-sw";
 import { ToastProvider } from "@/components/ui/toast";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: "Wishwreath",
   description: "Private Christmas gift lists for your family.",
+  applicationName: "Wishwreath",
+  appleWebApp: {
+    capable: true,
+    title: "Wishwreath",
+    statusBarStyle: "default",
+  },
 };
 
 export const viewport: Viewport = {
@@ -24,6 +31,7 @@ export default function RootLayout({
           Skip to content
         </a>
         <ToastProvider>{children}</ToastProvider>
+        <RegisterServiceWorker />
       </body>
     </html>
   );

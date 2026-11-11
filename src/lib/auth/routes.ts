@@ -5,6 +5,10 @@ const PUBLIC_EXACT = new Set([
   "/verify-email",
   "/forgot-password",
   "/offline",
+  // The offline helper script and the app icons are fetched by the browser before anyone signs in.
+  "/sw.js",
+  "/icon",
+  "/apple-icon",
   "/privacy",
   "/terms",
   // Opened from an email without signing in; protected by a signed token.
