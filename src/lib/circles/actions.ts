@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { fieldErrors } from "@/lib/auth/validation";
+import { verifyPassword } from "@/lib/auth/verify-password";
 import type { FormState } from "@/lib/auth/state";
 import { getOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
@@ -272,11 +273,7 @@ export async function transferOwnershipAction(
   if (!user?.email) return { error: GENERIC };
 
   // Handing over a Circle is serious, so ask for the password again.
-  const { error: authError } = await supabase.auth.signInWithPassword({
-    email: user.email,
-    password,
-  });
-  if (authError) {
+  if (!(await verifyPassword(user.email, password))) {
     return { fieldErrors: { password: "That password is not correct" } };
   }
 
