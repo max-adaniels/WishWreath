@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="night flex items-center justify-between px-4 pb-3 pt-[max(env(safe-area-inset-top),16px)]">
+      <header className="night flex items-center justify-between px-4 pb-3 safe-top">
         <Link
           href="/circles"
           className="flex items-center gap-2 font-display text-xl font-bold"
