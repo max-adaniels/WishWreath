@@ -1,3 +1,4 @@
+import { EmailPrefForm } from "@/components/notifications/notification-forms";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { signOutAction, signOutEverywhereAction } from "@/lib/auth/actions";
@@ -10,6 +11,14 @@ export default async function AccountPage() {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+  const { data: profile } = user
+    ? await supabase
+        .from("profiles")
+        .select("email_pref")
+        .eq("id", user.id)
+        .maybeSingle()
+    : { data: null };
+  const pref = (profile?.email_pref ?? "daily") as "instant" | "daily" | "off";
 
   return (
     <>
@@ -24,6 +33,16 @@ export default async function AccountPage() {
             Sign out
           </Button>
         </form>
+      </Card>
+
+      <Card className="mt-6 flex flex-col gap-3">
+        <h2 className="text-[22px] font-semibold leading-7">Notifications</h2>
+        <p className="text-ink-muted">
+          When someone marks a gift as bought, we can email you so you
+          don&apos;t buy it twice. You&apos;re never emailed about gifts for
+          you.
+        </p>
+        <EmailPrefForm current={pref} />
       </Card>
 
       <Card className="mt-6 flex flex-col gap-3">

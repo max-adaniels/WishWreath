@@ -7,6 +7,8 @@ type Props = {
   items: WishItem[];
   /** Buttons shown on each item (edit/delete on your own list; nothing on someone else's). */
   itemActions?: (item: WishItem) => ReactNode;
+  /** Bought state for each item. Only ever passed for someone else's list, never your own. */
+  itemStatus?: (item: WishItem) => { bought: boolean; status: ReactNode };
   /** Shown in each section's header (the "Add" button on your own list). */
   sectionAction?: (category: Category) => ReactNode;
   /** Text for an empty section. */
@@ -17,6 +19,7 @@ type Props = {
 export function WishSections({
   items,
   itemActions,
+  itemStatus,
   sectionAction,
   emptyText,
 }: Props) {
@@ -44,13 +47,18 @@ export function WishSections({
               <p className="mt-3 px-1 text-ink-muted">{emptyText(category)}</p>
             ) : (
               <ul className="mt-3 flex flex-col gap-3">
-                {inSection.map((item) => (
-                  <ItemCard
-                    key={item.id}
-                    item={item}
-                    actions={itemActions?.(item)}
-                  />
-                ))}
+                {inSection.map((item) => {
+                  const state = itemStatus?.(item);
+                  return (
+                    <ItemCard
+                      key={item.id}
+                      item={item}
+                      actions={itemActions?.(item)}
+                      status={state?.status}
+                      bought={state?.bought}
+                    />
+                  );
+                })}
               </ul>
             )}
           </section>

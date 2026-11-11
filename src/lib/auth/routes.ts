@@ -7,8 +7,11 @@ const PUBLIC_EXACT = new Set([
   "/offline",
   "/privacy",
   "/terms",
+  // Opened from an email without signing in; protected by a signed token.
+  "/unsubscribe",
 ]);
-const PUBLIC_PREFIXES = ["/auth/", "/join/"];
+// /api/cron/ is called by Vercel's scheduler, which has no session; the route checks CRON_SECRET.
+const PUBLIC_PREFIXES = ["/auth/", "/join/", "/api/cron/"];
 
 /** Pages a signed-out visitor may open. Everything else needs a session. */
 export function isPublicPath(path: string): boolean {

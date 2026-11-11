@@ -2,6 +2,7 @@ import { Gift, Settings } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ConfirmForm } from "@/components/circles/confirm-form";
+import { LiveRefresh } from "@/components/live/live-refresh";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { leaveCircleAction, removeMemberAction } from "@/lib/circles/actions";
@@ -62,6 +63,7 @@ export default async function CirclePage({
 
   return (
     <>
+      <LiveRefresh circleId={circleId} />
       <p className="text-sm">
         <Link href="/circles" className="font-semibold text-pine underline">
           My Circles
