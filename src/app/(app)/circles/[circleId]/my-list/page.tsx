@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { notFound, redirect } from "next/navigation";
 import { ConfirmForm } from "@/components/circles/confirm-form";
 import { ItemDialog } from "@/components/wishes/item-dialog";
@@ -36,14 +36,7 @@ export default async function MyListPage({
 
   return (
     <div className="mx-auto max-w-[640px]">
-      <p className="text-sm">
-        <Link
-          href={`/circles/${circleId}`}
-          className="font-semibold text-pine underline"
-        >
-          {circle.name}
-        </Link>
-      </p>
+      <BackLink href={`/circles/${circleId}`}>{circle.name}</BackLink>
       <h1 className="mt-2 text-[32px] font-bold leading-[38px] text-pine">
         My list
       </h1>

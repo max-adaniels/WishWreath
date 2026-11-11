@@ -5,6 +5,7 @@ test.describe("circles, signed out", () => {
     "/circles/new",
     "/circles/123e4567-e89b-12d3-a456-426614174000",
     "/circles/123e4567-e89b-12d3-a456-426614174000/settings",
+    "/circles/123e4567-e89b-12d3-a456-426614174000/activity",
   ]) {
     test(`${path} needs a session`, async ({ page }) => {
       await page.goto(path);

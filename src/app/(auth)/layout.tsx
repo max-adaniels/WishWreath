@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <header className="night px-4 pb-16 pt-6 sm:px-6">
+      <header className="night px-4 pb-16 pt-[max(env(safe-area-inset-top),24px)] sm:px-6">
         <Link
           href="/"
           className="relative mx-auto flex w-full max-w-[480px] items-center gap-3"
@@ -22,9 +22,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         id="main"
         className="relative mx-auto -mt-8 w-full max-w-[480px] px-4 pb-12 sm:px-6"
       >
-        <Card className="p-6 shadow-[0_20px_40px_-20px_rgb(15_43_35/0.45)]">
-          {children}
-        </Card>
+        <Card className="p-6">{children}</Card>
       </main>
     </>
   );

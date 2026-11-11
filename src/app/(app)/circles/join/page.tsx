@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { JoinCodeForm } from "@/components/circles/join-code-form";
 import { Card } from "@/components/ui/card";
 
@@ -7,6 +7,7 @@ export const metadata = { title: "Join a Circle · Wishwreath" };
 export default function JoinWithCodePage() {
   return (
     <div className="mx-auto max-w-[480px]">
+      <BackLink href="/circles">My Circles</BackLink>
       <h1 className="text-[32px] font-bold leading-[38px] text-pine">
         Join a Circle
       </h1>
@@ -17,11 +18,6 @@ export default function JoinWithCodePage() {
       <Card className="p-6">
         <JoinCodeForm />
       </Card>
-      <p className="mt-6 text-sm">
-        <Link href="/circles" className="font-semibold text-pine underline">
-          Back to my Circles
-        </Link>
-      </p>
     </div>
   );
 }

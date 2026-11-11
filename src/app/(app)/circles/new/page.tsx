@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { CreateCircleForm } from "@/components/circles/circle-forms";
 import { Card } from "@/components/ui/card";
 
@@ -7,6 +7,7 @@ export const metadata = { title: "New Circle · Wishwreath" };
 export default function NewCirclePage() {
   return (
     <div className="mx-auto max-w-[480px]">
+      <BackLink href="/circles">My Circles</BackLink>
       <h1 className="text-[32px] font-bold leading-[38px] text-pine">
         Create a Circle
       </h1>
@@ -17,11 +18,6 @@ export default function NewCirclePage() {
       <Card className="p-6">
         <CreateCircleForm />
       </Card>
-      <p className="mt-6 text-sm">
-        <Link href="/circles" className="font-semibold text-pine underline">
-          Back to my Circles
-        </Link>
-      </p>
     </div>
   );
 }
