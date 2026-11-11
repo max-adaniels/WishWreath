@@ -4,6 +4,7 @@ import {
   NameForm,
   PasswordForm,
 } from "@/components/account/account-forms";
+import { TwoFactorSection } from "@/components/mfa/two-factor-forms";
 import { EmailPrefForm } from "@/components/notifications/notification-forms";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -54,6 +55,10 @@ export default async function AccountPage() {
     .maybeSingle();
   const pref = (profile?.email_pref ?? "daily") as "instant" | "daily" | "off";
   const name = profile?.display_name ?? "";
+  const factorId =
+    user.factors?.find(
+      (f) => f.factor_type === "totp" && f.status === "verified",
+    )?.id ?? null;
 
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-6">
@@ -78,6 +83,13 @@ export default async function AccountPage() {
 
       <Section title="Email address">
         <EmailForm email={user.email ?? ""} />
+      </Section>
+
+      <Section
+        title="Two-factor sign-in"
+        intro="An extra lock: after your password, you also type a 6-digit code from an app on your phone. Optional, and a good idea."
+      >
+        <TwoFactorSection factorId={factorId} />
       </Section>
 
       <Section

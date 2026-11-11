@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { needsSecondStep } from "@/lib/mfa/second-step";
 import { createClient } from "@/lib/supabase/server";
 
 /** Frame for signed-in pages: title on the left, account avatar (initials) on the right. */
@@ -8,6 +10,16 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
+
+  // Two-factor users who have only done the password step must enter their code first.
+  if (user) {
+    const { data: level } =
+      await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (needsSecondStep(user.factors, level?.currentLevel)) {
+      redirect("/login/two-factor");
+    }
+  }
+
   const { data: profile } = user
     ? await supabase
         .from("profiles")

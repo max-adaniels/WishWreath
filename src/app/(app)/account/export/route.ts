@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { buildExport, type ExportInput } from "@/lib/account/export";
+import { needsSecondStep } from "@/lib/mfa/second-step";
 import { createClient } from "@/lib/supabase/server";
 
 export const dynamic = "force-dynamic";
@@ -12,6 +13,16 @@ export async function GET() {
   } = await supabase.auth.getUser();
   if (!user)
     return NextResponse.json({ error: "Please sign in" }, { status: 401 });
+
+  // Two-factor users must have entered their code before downloading anything.
+  const { data: level } =
+    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (needsSecondStep(user.factors, level?.currentLevel)) {
+    return NextResponse.json(
+      { error: "Enter your two-factor code first" },
+      { status: 401 },
+    );
+  }
 
   // Everything below is filtered to this person, and row-level security applies as well.
   const [profile, memberships, items, purchases] = await Promise.all([
