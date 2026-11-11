@@ -19,7 +19,10 @@ const MEMBER_PAGE = path.join(
 );
 // The email sender checks, with the server-only admin client, that a purchase still stands.
 const EMAIL_SENDER = path.join("lib", "notifications", "process.ts");
-const ALLOWED = [MEMBER_PAGE, EMAIL_SENDER];
+// The data download lists only the gifts YOU marked as bought (buyer_id = you). You can never
+// be the buyer of your own item, so this can never reveal a purchase of your own wishes.
+const DATA_EXPORT = path.join("app", "(app)", "account", "export", "route.ts");
+const ALLOWED = [MEMBER_PAGE, EMAIL_SENDER, DATA_EXPORT];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -69,6 +72,12 @@ describe("purchase secrecy (app code)", () => {
     expect(sender?.text).toContain('import "server-only"');
     expect(sender?.text).toContain("createAdminClient");
     expect(sender?.text).not.toContain("supabase/server");
+  });
+
+  it("the data download reads only purchases made by the signed-in person", () => {
+    const route = files.find((f) => f.rel === DATA_EXPORT);
+    expect(route?.text).toMatch(/from\("purchases"\)/);
+    expect(route?.text).toMatch(/\.eq\("buyer_id", user\.id\)/);
   });
 
   it("My list and its helpers never mention bought state", () => {

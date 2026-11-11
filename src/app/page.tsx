@@ -1,4 +1,5 @@
 import { Gift, Home as HomeIcon, Shirt, BookOpen } from "lucide-react";
+import { FormMessage } from "@/components/auth/form-message";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 
@@ -9,7 +10,12 @@ const categories = [
   { label: "Read", Icon: BookOpen, color: "text-denim" },
 ];
 
-export default function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
+  const { deleted } = await searchParams;
   return (
     <>
       <div
@@ -17,6 +23,11 @@ export default function Home() {
         className="h-1 bg-[repeating-linear-gradient(90deg,var(--pine)_0_24px,var(--cranberry)_24px_48px)]"
       />
       <main id="main" className="mx-auto max-w-[480px] px-4 py-12 sm:px-6">
+        {deleted && (
+          <div className="mb-6">
+            <FormMessage message="Your account has been deleted. Thank you for using Wishwreath." />
+          </div>
+        )}
         <h1 className="text-4xl font-bold leading-[42px] text-pine">
           Wishwreath
         </h1>

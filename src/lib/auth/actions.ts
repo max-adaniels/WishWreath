@@ -125,7 +125,15 @@ export async function signInAction(
     if (isRateLimited(error)) return { error: TOO_MANY, values };
     return { error: "Email or password is incorrect.", values };
   }
-  redirect(safeNext(field(formData, "next")));
+
+  const next = safeNext(field(formData, "next"));
+  // Two-factor users still have to enter the code from their app.
+  const { data: level } =
+    await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (level?.nextLevel === "aal2" && level.currentLevel !== "aal2") {
+    redirect(`/login/two-factor?next=${encodeURIComponent(next)}`);
+  }
+  redirect(next);
 }
 
 export async function forgotPasswordAction(
