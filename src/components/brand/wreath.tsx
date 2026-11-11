@@ -21,13 +21,12 @@ const ornaments = [
   { angle: 30, fill: "var(--foil)" },
   { angle: 150, fill: "#8fb4ea" },
   { angle: 220, fill: "#f6f1e7" },
-].map((o, i) => {
+].map((o) => {
   const a = (o.angle * Math.PI) / 180;
   return {
     ...o,
     x: 100 + 69 * Math.cos(a),
     y: 100 + 69 * Math.sin(a),
-    delay: 0.3 + i * 0.18,
   };
 });
 
@@ -66,11 +65,7 @@ export function Wreath({
         />
       ))}
       {ornaments.map((o) => (
-        <g
-          key={o.angle}
-          className="orn"
-          style={{ "--delay": `${o.delay}s` } as React.CSSProperties}
-        >
+        <g key={o.angle}>
           <circle cx={o.x} cy={o.y} r="9" fill={o.fill} />
           <circle
             cx={o.x - 3}
@@ -89,7 +84,7 @@ export function Wreath({
           />
         </g>
       ))}
-      <g className="orn" style={{ "--delay": "0.1s" } as React.CSSProperties}>
+      <g>
         <path
           d="M100 168 C84 154 74 166 82 176 C90 182 98 174 100 168Z"
           fill="var(--berry)"
@@ -101,39 +96,5 @@ export function Wreath({
         <circle cx="100" cy="169" r="5" fill="#b3243a" />
       </g>
     </svg>
-  );
-}
-
-const flakes = Array.from({ length: 26 }, (_, i) => ({
-  left: `${(i * 37) % 100}%`,
-  s: 2 + (i % 4),
-  d: 10 + (i % 7) * 2,
-  delay: -((i * 1.7) % 12),
-  x: ((i % 5) - 2) * 18,
-}));
-
-/** Gentle falling snow for dark hero areas. Hidden when motion is reduced. */
-export function Snow() {
-  return (
-    <div
-      aria-hidden="true"
-      className="pointer-events-none absolute inset-0 overflow-hidden"
-    >
-      {flakes.map((f, i) => (
-        <span
-          key={i}
-          className="snow"
-          style={
-            {
-              left: f.left,
-              "--s": `${f.s}px`,
-              "--d": `${f.d}s`,
-              "--delay": `${f.delay}s`,
-              "--x": `${f.x}px`,
-            } as React.CSSProperties
-          }
-        />
-      ))}
-    </div>
   );
 }

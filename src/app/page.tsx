@@ -1,6 +1,6 @@
 import { BookOpen, Gift, Home as HomeIcon, Lock, Shirt } from "lucide-react";
 import { FormMessage } from "@/components/auth/form-message";
-import { Snow, Wreath } from "@/components/brand/wreath";
+import { Wreath } from "@/components/brand/wreath";
 import { ButtonLink } from "@/components/ui/button";
 
 const categories = [
@@ -38,18 +38,14 @@ export default async function Home({
   const { deleted } = await searchParams;
   return (
     <main id="main">
-      <section className="night relative overflow-hidden px-4 pb-24 pt-10 text-center sm:px-6">
-        <Snow />
+      <section className="night px-4 pb-20 pt-8 text-center sm:px-6">
         <div className="relative mx-auto flex max-w-[480px] flex-col items-center">
           {deleted && (
             <div className="mb-6 w-full text-left">
               <FormMessage message="Your account has been deleted. Thank you for using Wishwreath." />
             </div>
           )}
-          <Wreath
-            size={232}
-            className="drop-shadow-[0_18px_30px_rgb(0_0_0/0.45)]"
-          />
+          <Wreath size={232} />
           <h1 className="foil-text mt-2 text-[44px] font-extrabold leading-[48px] sm:text-6xl sm:leading-[64px]">
             Wishwreath
           </h1>

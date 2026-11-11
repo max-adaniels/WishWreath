@@ -1,14 +1,13 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { Snow, Wreath } from "@/components/brand/wreath";
+import { Wreath } from "@/components/brand/wreath";
 import { Card } from "@/components/ui/card";
 
 /** Shared frame for sign-up, login, verify and reset pages: night band with the wreath, card overlapping it. */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
     <>
-      <header className="night relative overflow-hidden px-4 pb-16 pt-6 sm:px-6">
-        <Snow />
+      <header className="night px-4 pb-16 pt-6 sm:px-6">
         <Link
           href="/"
           className="relative mx-auto flex w-full max-w-[480px] items-center gap-3"

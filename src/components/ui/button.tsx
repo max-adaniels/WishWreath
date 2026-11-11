@@ -11,7 +11,7 @@ const styles: Record<Variant, string> = {
     "bg-surface text-pine border-[1.5px] border-pine hover:bg-surface-alt",
   destructive: "bg-error text-on-error hover:opacity-90",
   /** For dark backgrounds: foil-gold. */
-  gold: "bg-foil text-[#2a1c04] shadow-[0_2px_0_#a97a1e,0_10px_20px_-8px_rgb(230_185_87/0.6)] hover:brightness-105",
+  gold: "bg-foil text-[#2a1c04] shadow-[0_2px_0_#a97a1e] hover:brightness-105",
   /** For dark backgrounds: outlined. */
   ghost: "border-[1.5px] border-white/45 text-on-night hover:bg-white/10",
 };

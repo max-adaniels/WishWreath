@@ -13,7 +13,7 @@ export default async function SignUpPage({
   const safe = safeNext(next);
   return (
     <>
-      <h1 className="text-[28px] font-semibold leading-[34px]">
+      <h1 className="text-[28px] font-bold leading-[34px]">
         Create your account
       </h1>
       <p className="mt-2 mb-6 text-ink-muted">

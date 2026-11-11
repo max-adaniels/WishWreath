@@ -22,7 +22,16 @@ const EMAIL_SENDER = path.join("lib", "notifications", "process.ts");
 // The data download lists only the gifts YOU marked as bought (buyer_id = you). You can never
 // be the buyer of your own item, so this can never reveal a purchase of your own wishes.
 const DATA_EXPORT = path.join("app", "(app)", "account", "export", "route.ts");
-const ALLOWED = [MEMBER_PAGE, EMAIL_SENDER, DATA_EXPORT];
+// The Circle home page shows everyone else's lists with their bought marks. The database hides
+// marks on your own items from you, and the page renders only other people's lists.
+const CIRCLE_PAGE = path.join(
+  "app",
+  "(app)",
+  "circles",
+  "[circleId]",
+  "page.tsx",
+);
+const ALLOWED = [MEMBER_PAGE, CIRCLE_PAGE, EMAIL_SENDER, DATA_EXPORT];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -58,6 +67,15 @@ describe("purchase secrecy (app code)", () => {
       .filter((f) => /table:\s*["'`]purchases["'`]/.test(f.text))
       .map((f) => f.rel);
     expect(offenders).toEqual([]);
+  });
+
+  it("the Circle page lists only other people, never your own list with bought marks", () => {
+    const page = files.find((f) => f.rel === CIRCLE_PAGE);
+    expect(page?.text).toMatch(/others = members\.filter/);
+    expect(page?.text).toMatch(/others\.map\(/);
+    expect(page?.text).not.toMatch(
+      /members\.map\(\(m\) => \(\s*<MemberWishlist/,
+    );
   });
 
   it("the member page is never used for your own list", () => {

@@ -10,7 +10,7 @@ export default function NotFound() {
       className="mx-auto max-w-[480px] px-4 py-16 text-center sm:px-6"
     >
       <p className="font-display text-5xl font-bold text-pine">404</p>
-      <h1 className="mt-4 text-[28px] font-semibold leading-[34px]">
+      <h1 className="mt-4 text-[28px] font-bold leading-[34px]">
         We can&apos;t find that page
       </h1>
       <p className="mt-2 text-ink-muted">

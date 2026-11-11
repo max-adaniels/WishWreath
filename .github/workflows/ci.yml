@@ -8,6 +8,7 @@ on:
 jobs:
   checks:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -24,6 +25,7 @@ jobs:
 
   e2e:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     needs: checks
     # Stand-in values so the app can start; the tests below never need a real Supabase project.
     env:
@@ -37,6 +39,8 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
+      # The runner already has Chromium's system libraries; skipping --with-deps avoids apt
+      # downloads, which fail whenever the Ubuntu mirrors are unreachable.
+      - run: pnpm exec playwright install chromium
       - run: pnpm build
       - run: pnpm test:e2e

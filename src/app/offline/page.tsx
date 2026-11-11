@@ -11,7 +11,7 @@ export default function OfflinePage() {
       className="mx-auto max-w-[480px] px-4 py-16 text-center sm:px-6"
     >
       <WifiOff size={48} aria-hidden="true" className="mx-auto text-pine" />
-      <h1 className="mt-6 text-[28px] font-semibold leading-[34px]">
+      <h1 className="mt-6 text-[28px] font-bold leading-[34px]">
         You&apos;re offline
       </h1>
       <p className="mt-2 text-ink-muted">

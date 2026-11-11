@@ -104,38 +104,12 @@ h2 {
 /* Deep-spruce night scene used for the header, landing hero and sign-in band. */
 .night {
   color: var(--on-night);
-  background:
-    radial-gradient(60% 50% at 50% 0%, rgb(230 185 87 / 0.16), transparent 70%),
-    radial-gradient(
-      120% 90% at 50% 0%,
-      var(--night-2) 0%,
-      var(--night) 60%,
-      #091c16 100%
-    );
+  background: var(--night);
 }
 
-/* Gold-foil lettering. */
+/* Gold lettering on the dark band. */
 .foil-text {
-  background: linear-gradient(
-    100deg,
-    #f6e3b0 0%,
-    #e6b957 40%,
-    #fff1c9 52%,
-    #c98f2c 100%
-  );
-  background-size: 220% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: foil 2.4s ease-out 0.2s 1 both;
-}
-@keyframes foil {
-  from {
-    background-position: 100% 0;
-  }
-  to {
-    background-position: 0 0;
-  }
+  color: var(--foil);
 }
 
 /* A gift tag: coloured top edge, punched hole, lifts when you point at it. */
@@ -144,7 +118,6 @@ h2 {
   border-radius: var(--radius-card);
   border-top: 5px solid var(--tag, var(--pine));
   box-shadow:
-    0 1px 0 rgb(255 255 255 / 0.6) inset,
     0 2px 3px rgb(34 32 28 / 0.08),
     0 14px 24px -14px rgb(34 32 28 / 0.28);
 }
@@ -170,52 +143,6 @@ h2 {
   transform: translateY(-3px) rotate(-0.4deg);
 }
 
-/* Soft snowfall, purely decorative. */
-.snow {
-  position: absolute;
-  top: -10px;
-  width: var(--s, 4px);
-  height: var(--s, 4px);
-  border-radius: 50%;
-  background: #fff;
-  opacity: 0.7;
-  animation: snowfall var(--d, 12s) linear var(--delay, 0s) infinite;
-  pointer-events: none;
-}
-@keyframes snowfall {
-  to {
-    transform: translate3d(var(--x, 20px), 110vh, 0);
-  }
-}
-
-/* The wreath's ornaments pop in once, one after another. */
-.orn {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: pop 0.6s cubic-bezier(0.3, 1.6, 0.5, 1) var(--delay, 0s) both;
-}
-@keyframes pop {
-  from {
-    transform: scale(0);
-    opacity: 0;
-  }
-  to {
-    transform: scale(1);
-    opacity: 1;
-  }
-}
-
-/* Soft page entrance for the main content. */
-main > :first-child {
-  animation: rise 0.35s ease-out both;
-}
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(6px);
-  }
-}
-
 :focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
@@ -225,8 +152,5 @@ main > :first-child {
   * {
     transition: none !important;
     animation: none !important;
-  }
-  .snow {
-    display: none;
   }
 }

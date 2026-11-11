@@ -14,7 +14,7 @@ export default async function LoginPage({
   const safe = safeNext(next);
   return (
     <>
-      <h1 className="mb-6 text-[28px] font-semibold leading-[34px]">Sign in</h1>
+      <h1 className="mb-6 text-[28px] font-bold leading-[34px]">Sign in</h1>
       {error === "link" && (
         <div className="mb-4">
           <FormMessage error="That link has expired or was already used. Please request a new one." />
