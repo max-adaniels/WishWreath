@@ -7,6 +7,7 @@ import {
 import { TwoFactorSection } from "@/components/mfa/two-factor-forms";
 import { EmailPrefForm } from "@/components/notifications/notification-forms";
 import { Button, buttonClasses } from "@/components/ui/button";
+import { BackLink } from "@/components/ui/back-link";
 import { Card } from "@/components/ui/card";
 import { signOutAction, signOutEverywhereAction } from "@/lib/auth/actions";
 import { SESSION_ENDED } from "@/lib/auth/session";
@@ -63,6 +64,7 @@ export default async function AccountPage() {
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-6">
       <div>
+        <BackLink href="/circles">My Circles</BackLink>
         <h1 className="text-[32px] font-bold leading-[38px] text-pine">
           Account
         </h1>

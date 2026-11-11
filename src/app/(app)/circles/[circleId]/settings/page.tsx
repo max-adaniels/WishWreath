@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { notFound, redirect } from "next/navigation";
 import {
   DeleteCircleForm,
@@ -86,14 +86,7 @@ export default async function SettingsPage({
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-6">
       <div>
-        <p className="text-sm">
-          <Link
-            href={`/circles/${circleId}`}
-            className="font-semibold text-pine underline"
-          >
-            {circle.name}
-          </Link>
-        </p>
+        <BackLink href={`/circles/${circleId}`}>{circle.name}</BackLink>
         <h1 className="mt-2 text-[32px] font-bold leading-[38px] text-pine">
           Circle settings
         </h1>

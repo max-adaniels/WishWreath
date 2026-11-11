@@ -1,4 +1,5 @@
-import { ChevronRight, Gift, Settings } from "lucide-react";
+import { Bell, ChevronRight, Gift, Settings } from "lucide-react";
+import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ConfirmForm } from "@/components/circles/confirm-form";
@@ -11,10 +12,8 @@ import {
   MemberWishlist,
 } from "@/components/wishes/member-wishlist";
 import { leaveCircleAction, removeMemberAction } from "@/lib/circles/actions";
-import { describeActivity, type FeedRow } from "@/lib/circles/feed";
 import { SESSION_ENDED } from "@/lib/auth/session";
 import { idSchema } from "@/lib/circles/validation";
-import { formatDateTime } from "@/lib/format";
 import type { Purchase } from "@/lib/purchases/status";
 import { createClient } from "@/lib/supabase/server";
 import { fetchCircleWishes } from "@/lib/wishes/queries";
@@ -24,7 +23,6 @@ type MemberRow = {
   role: "owner" | "member";
   profiles: { display_name: string } | null;
 };
-type ActivityRow = FeedRow & { id: number; created_at: string };
 
 export default async function CirclePage({
   params,
@@ -51,34 +49,21 @@ export default async function CirclePage({
   if (!user) redirect(SESSION_ENDED);
   if (!circle) notFound();
 
-  const [
-    { data: memberData },
-    { data: feedData },
-    wishesByOwner,
-    { data: purchaseData },
-  ] = await Promise.all([
-    supabase
-      .from("circle_members")
-      .select("user_id, role, profiles(display_name)")
-      .eq("circle_id", circleId)
-      .order("joined_at"),
-    supabase
-      .from("activity")
-      .select(
-        "id, type, created_at, item_title, actor:profiles!actor_id(display_name), subject:profiles!subject_user_id(display_name)",
-      )
-      .eq("circle_id", circleId)
-      .order("id", { ascending: false })
-      .limit(50),
-    fetchCircleWishes(supabase, circleId),
-    // The database hides marks on your own items from you, and your own list is not shown here.
-    supabase
-      .from("purchases")
-      .select("item_id, buyer_id, buyer_name, purchased_at")
-      .eq("circle_id", circleId),
-  ]);
+  const [{ data: memberData }, wishesByOwner, { data: purchaseData }] =
+    await Promise.all([
+      supabase
+        .from("circle_members")
+        .select("user_id, role, profiles(display_name)")
+        .eq("circle_id", circleId)
+        .order("joined_at"),
+      fetchCircleWishes(supabase, circleId),
+      // The database hides marks on your own items from you, and your own list is not shown here.
+      supabase
+        .from("purchases")
+        .select("item_id, buyer_id, buyer_name, purchased_at")
+        .eq("circle_id", circleId),
+    ]);
   const members = (memberData ?? []) as unknown as MemberRow[];
-  const feed = (feedData ?? []) as unknown as ActivityRow[];
   const isOwner = circle.owner_id === user.id;
   const others = members.filter((m) => m.user_id !== user.id);
   const currentMembers = new Set(members.map((m) => m.user_id));
@@ -90,11 +75,7 @@ export default async function CirclePage({
   return (
     <>
       <LiveRefresh circleId={circleId} />
-      <p className="text-sm">
-        <Link href="/circles" className="font-semibold text-pine underline">
-          My Circles
-        </Link>
-      </p>
+      <BackLink href="/circles">My Circles</BackLink>
       <div className="mt-2 flex items-center justify-between gap-4">
         <div>
           <h1 className="text-[34px] font-bold leading-[40px] text-pine">
@@ -104,15 +85,24 @@ export default async function CirclePage({
             {members.length === 1 ? "1 member" : `${members.length} members`}
           </p>
         </div>
-        {isOwner && (
+        <div className="flex gap-2">
           <ButtonLink
-            href={`/circles/${circleId}/settings`}
+            href={`/circles/${circleId}/activity`}
             variant="secondary"
           >
-            <Settings size={18} aria-hidden="true" />
-            Settings
+            <Bell size={18} aria-hidden="true" />
+            Activity
           </ButtonLink>
-        )}
+          {isOwner && (
+            <ButtonLink
+              href={`/circles/${circleId}/settings`}
+              variant="secondary"
+            >
+              <Settings size={18} aria-hidden="true" />
+              Settings
+            </ButtonLink>
+          )}
+        </div>
       </div>
 
       {isOwner && (welcome || members.length === 1) && (
@@ -133,14 +123,14 @@ export default async function CirclePage({
       {others.length > 0 && (
         <nav
           aria-label="Jump to someone's list"
-          className="sticky top-0 z-10 -mx-4 mt-4 overflow-x-auto bg-bg px-4 py-2 sm:-mx-6 sm:px-6"
+          className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 mt-4 overflow-x-auto bg-bg px-4 py-2 sm:-mx-6 sm:px-6"
         >
           <ul className="flex gap-2">
             {others.map((m) => (
               <li key={m.user_id} className="shrink-0">
                 <a
                   href={`#member-${m.user_id}`}
-                  className="flex min-h-11 items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-4 text-sm font-semibold shadow-card ring-1 ring-border/70"
+                  className="flex min-h-11 items-center gap-2 rounded-full bg-surface py-1 pl-1 pr-4 text-sm font-semibold border border-border"
                 >
                   <span
                     aria-hidden="true"
@@ -211,7 +201,7 @@ export default async function CirclePage({
               {members.map((m) => (
                 <li
                   key={m.user_id}
-                  className="flex items-center gap-3 rounded-card bg-surface p-3 shadow-card ring-1 ring-border/70"
+                  className="flex items-center gap-3 rounded-card bg-surface p-3 border border-border"
                 >
                   <span
                     aria-hidden="true"
@@ -246,34 +236,6 @@ export default async function CirclePage({
                 </li>
               ))}
             </ul>
-          </section>
-
-          <section aria-labelledby="feed-heading">
-            <h2
-              id="feed-heading"
-              className="text-[22px] font-semibold leading-7"
-            >
-              Activity
-            </h2>
-            {feed.length === 0 ? (
-              <p className="mt-3 text-ink-muted">
-                Nothing yet. Add your wishes or invite family.
-              </p>
-            ) : (
-              <ul className="mt-3 flex flex-col gap-2">
-                {feed.map((row) => (
-                  <li
-                    key={row.id}
-                    className="rounded-card bg-surface p-3 shadow-card ring-1 ring-border/70"
-                  >
-                    <p>{describeActivity(row)}</p>
-                    <p className="text-sm text-ink-muted">
-                      {formatDateTime(row.created_at)}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            )}
           </section>
         </aside>
       </div>

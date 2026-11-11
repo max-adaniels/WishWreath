@@ -59,7 +59,7 @@ export function MemberWishlist({
     <section
       id={`member-${member.id}`}
       aria-labelledby={showHeader ? headingId : undefined}
-      className="scroll-mt-20 overflow-hidden rounded-card bg-surface shadow-card ring-1 ring-border/70"
+      className="scroll-mt-20 overflow-hidden rounded-card bg-surface border border-border"
     >
       {showHeader && (
         <header className="flex items-center gap-3 border-b border-border px-4 py-3">

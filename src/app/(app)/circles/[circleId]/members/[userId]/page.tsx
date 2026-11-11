@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { BackLink } from "@/components/ui/back-link";
 import { notFound, redirect } from "next/navigation";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { MemberWishlist } from "@/components/wishes/member-wishlist";
@@ -69,14 +69,7 @@ export default async function MemberListPage({
   return (
     <div className="mx-auto max-w-[640px]">
       <LiveRefresh circleId={circleId} />
-      <p className="text-sm">
-        <Link
-          href={`/circles/${circleId}`}
-          className="font-semibold text-pine underline"
-        >
-          {circle.name}
-        </Link>
-      </p>
+      <BackLink href={`/circles/${circleId}`}>{circle.name}</BackLink>
       <h1 className="mt-2 mb-6 text-[34px] font-bold leading-[40px] text-pine">
         {name}&apos;s list
       </h1>

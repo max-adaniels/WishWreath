@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="night flex items-center justify-between border-b border-foil/40 px-4 py-2">
+      <header className="night flex items-center justify-between px-4 pb-3 pt-[max(env(safe-area-inset-top),16px)]">
         <Link
           href="/circles"
           className="flex items-center gap-2 font-display text-xl font-bold"
@@ -49,7 +49,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <Link
           href="/account"
           aria-label={`Account: ${name}`}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-foil text-sm font-bold text-[#2a1c04] ring-2 ring-white/30 transition-transform hover:scale-105"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-foil text-sm font-bold text-[#2a1c04] transition-transform hover:scale-105"
         >
           {initials}
         </Link>

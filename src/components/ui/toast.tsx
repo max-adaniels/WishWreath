@@ -42,7 +42,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((t) => (
           <p
             key={t.id}
-            className="pointer-events-auto rounded-xl bg-ink px-4 py-3 text-sm text-bg shadow-card"
+            className="pointer-events-auto rounded-xl bg-ink px-4 py-3 text-sm text-bg"
           >
             {t.message}
           </p>
