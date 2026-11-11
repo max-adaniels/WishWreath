@@ -81,6 +81,11 @@ test.describe("keyboard use", () => {
     await page.goto("/login");
     for (let i = 0; i < 12; i++) {
       await page.keyboard.press("Tab");
+      // Past the page's own controls, focus reaches the dev-only Next.js overlay: stop there.
+      const inOverlay = await page.evaluate(
+        () => document.activeElement?.tagName === "NEXTJS-PORTAL",
+      );
+      if (inOverlay) break;
       const focused = page.locator(":focus");
       if ((await focused.count()) === 0) break;
       const outline = await focused.evaluate((el) => {

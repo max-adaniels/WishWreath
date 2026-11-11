@@ -19,11 +19,14 @@ export function ItemCard({
 }) {
   return (
     <li
-      className={`rounded-card p-4 shadow-card dark:border dark:border-border ${
-        bought ? "bg-sage" : "bg-surface"
-      }`}
+      className={`tag p-4 ${bought ? "bg-sage" : "bg-surface"}`}
+      style={
+        {
+          "--tag": bought ? "var(--success)" : "var(--cranberry)",
+        } as React.CSSProperties
+      }
     >
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex items-start justify-between gap-3 pr-5">
         <p className="font-semibold">{item.title}</p>
         {item.price_cents !== null && (
           <p className="shrink-0 text-sm text-ink-muted">

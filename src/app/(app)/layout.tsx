@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
+import { Wreath } from "@/components/brand/wreath";
 import { needsSecondStep } from "@/lib/mfa/second-step";
 import { createClient } from "@/lib/supabase/server";
 
@@ -37,17 +38,18 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
 
   return (
     <>
-      <header className="flex items-center justify-between border-b border-border bg-surface px-4 py-3">
+      <header className="night flex items-center justify-between border-b border-foil/40 px-4 py-2">
         <Link
           href="/circles"
-          className="font-display text-xl font-bold text-pine"
+          className="flex items-center gap-2 font-display text-xl font-bold"
         >
-          Wishwreath
+          <Wreath size={40} />
+          <span className="foil-text">Wishwreath</span>
         </Link>
         <Link
           href="/account"
           aria-label={`Account: ${name}`}
-          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-pine text-sm font-semibold text-on-pine"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-foil text-sm font-bold text-[#2a1c04] ring-2 ring-white/30 transition-transform hover:scale-105"
         >
           {initials}
         </Link>

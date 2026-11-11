@@ -22,7 +22,9 @@ export default async function CirclesPage() {
 
   return (
     <>
-      <h1 className="text-[28px] font-semibold leading-[34px]">My Circles</h1>
+      <h1 className="text-[34px] font-bold leading-[40px] text-pine">
+        My Circles
+      </h1>
 
       <div className="mt-4 grid gap-3 sm:grid-cols-2">
         <ButtonLink href="/circles/new">Create Circle</ButtonLink>
@@ -47,7 +49,7 @@ export default async function CirclesPage() {
               <li key={c.id}>
                 <Link
                   href={`/circles/${c.id}`}
-                  className="flex min-h-16 items-center justify-between gap-3 rounded-card bg-surface p-4 shadow-card dark:border dark:border-border"
+                  className="tag lift flex min-h-20 items-center justify-between gap-3 bg-surface p-4 pr-9"
                 >
                   <span>
                     <span className="block font-semibold">{c.name}</span>
