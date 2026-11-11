@@ -20,8 +20,8 @@ test.describe("installable app", () => {
       display: "standalone",
       start_url: "/circles",
       scope: "/",
-      background_color: "#fbf6ee",
-      theme_color: "#1f4d3a",
+      background_color: "#0f2b23",
+      theme_color: "#0f2b23",
     });
     expect(m.icons).toHaveLength(3);
     expect(
