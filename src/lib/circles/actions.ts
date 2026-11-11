@@ -6,7 +6,12 @@ import { fieldErrors } from "@/lib/auth/validation";
 import type { FormState } from "@/lib/auth/state";
 import { getOrigin } from "@/lib/origin";
 import { createClient } from "@/lib/supabase/server";
-import { generateInviteToken, hashInviteToken } from "./invite-token";
+import { parseCode } from "./invite";
+import {
+  generateInviteToken,
+  generateJoinCode,
+  hashInviteToken,
+} from "./invite-token";
 import {
   circleNameSchema,
   createCircleSchema,
@@ -91,19 +96,29 @@ export async function createInviteAction(
 
   const token = generateInviteToken();
   const expires = new Date(Date.now() + parsed.data.days * 86_400_000);
-  const { error } = await supabase.from("circle_invites").insert({
-    circle_id: parsed.data.circleId,
-    token_hash: hashInviteToken(token),
-    created_by: user.id,
-    expires_at: expires.toISOString(),
-    max_uses: parsed.data.maxUses,
-  });
-  if (error) return { error: GENERIC };
+
+  // Codes must be unique across all Circles; on the rare clash, pick another.
+  let code = "";
+  let failed = true;
+  for (let attempt = 0; attempt < 5 && failed; attempt++) {
+    code = generateJoinCode();
+    const { error } = await supabase.from("circle_invites").insert({
+      circle_id: parsed.data.circleId,
+      token_hash: hashInviteToken(token),
+      created_by: user.id,
+      expires_at: expires.toISOString(),
+      max_uses: parsed.data.maxUses,
+      code,
+    });
+    if (!error) failed = false;
+    else if (error.code !== "23505") break; // not a clash: stop and report
+  }
+  if (failed) return { error: GENERIC };
 
   revalidatePath(`/circles/${parsed.data.circleId}/settings`);
   return {
-    message: "Your invite link is ready. Copy it now: it won't be shown again.",
-    values: { link: `${await getOrigin()}/join/${token}` },
+    message: "Your invite is ready. Share the code or the link.",
+    values: { link: `${await getOrigin()}/join/${token}`, code },
   };
 }
 
@@ -146,6 +161,45 @@ export async function joinCircleAction(
     };
   }
   redirect(`/circles/${data}`);
+}
+
+/** Join by typing the 8-digit code. Wrong, expired and used-up codes all get the same answer. */
+export async function joinByCodeAction(
+  _prev: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const typed = field(formData, "code");
+  const code = parseCode(typed);
+  if (!code) {
+    return {
+      fieldErrors: { code: "Enter all 8 digits" },
+      values: { code: typed },
+    };
+  }
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.rpc("join_circle_by_code", {
+    p_code: code,
+  });
+  const result = (
+    data as { out_status: string; out_circle: string | null }[] | null
+  )?.[0];
+
+  if (error || !result) return { error: GENERIC, values: { code: typed } };
+  if (result.out_status === "too_many") {
+    return {
+      error:
+        "Too many wrong tries. Please wait an hour, or ask the Circle owner to check the code.",
+    };
+  }
+  if (result.out_status !== "ok" || !result.out_circle) {
+    return {
+      error:
+        "That code isn't right, or it has expired. Check it and try again.",
+      values: { code: typed },
+    };
+  }
+  redirect(`/circles/${result.out_circle}`);
 }
 
 export async function removeMemberAction(

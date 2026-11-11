@@ -19,6 +19,25 @@ export function inviteStatus(
   return "active";
 }
 
+export const CODE_LENGTH = 8;
+
+/** What someone typed (spaces, dashes, anything) down to just its digits, at most eight. */
+export function digitsOf(input: string): string {
+  return input.replace(/\D/g, "").slice(0, CODE_LENGTH);
+}
+
+/** "12345678" -> "1234 5678", also while it is still being typed ("123" -> "123"). */
+export function formatCode(input: string): string {
+  const d = digitsOf(input);
+  return d.length > 4 ? `${d.slice(0, 4)} ${d.slice(4)}` : d;
+}
+
+/** The eight digits, or null if what was typed is not a complete code. */
+export function parseCode(input: string): string | null {
+  const d = input.replace(/\D/g, "");
+  return d.length === CODE_LENGTH ? d : null;
+}
+
 export const EXPIRY_CHOICES = [
   { days: 1, label: "1 day" },
   { days: 7, label: "7 days" },
