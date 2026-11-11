@@ -6,6 +6,7 @@ import {
   TransferForm,
 } from "@/components/circles/circle-forms";
 import { ConfirmForm } from "@/components/circles/confirm-form";
+import { CopyCode } from "@/components/circles/copy-code";
 import { NewInviteForm } from "@/components/circles/new-invite-form";
 import { Card } from "@/components/ui/card";
 import { removeMemberAction, revokeInviteAction } from "@/lib/circles/actions";
@@ -17,7 +18,12 @@ import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Circle settings · Wishwreath" };
 
-type InviteRecord = InviteRow & { id: string; created_at: string };
+type InviteRecord = InviteRow & {
+  id: string;
+  created_at: string;
+  /** Older invites made before codes existed have none. */
+  code: string | null;
+};
 type MemberRow = {
   user_id: string;
   role: "owner" | "member";
@@ -55,7 +61,9 @@ export default async function SettingsPage({
   const [{ data: inviteData }, { data: memberData }] = await Promise.all([
     supabase
       .from("circle_invites")
-      .select("id, created_at, expires_at, use_count, max_uses, revoked_at")
+      .select(
+        "id, created_at, expires_at, use_count, max_uses, revoked_at, code",
+      )
       .eq("circle_id", circleId)
       .order("created_at", { ascending: false })
       .limit(20),
@@ -97,10 +105,11 @@ export default async function SettingsPage({
       </Card>
 
       <Card className="flex flex-col gap-4">
-        <h2 className="text-[22px] font-semibold leading-7">Invite links</h2>
+        <h2 className="text-[22px] font-semibold leading-7">Invites</h2>
         <p className="text-ink-muted">
-          Anyone with a link can join after signing in. Links stop working when
-          they expire, run out, or you revoke them.
+          Each invite has an 8-digit code and a link. Anyone with either can
+          join after signing in. They stop working when they expire, run out, or
+          you revoke them.
         </p>
         <NewInviteForm circleId={circleId} circleName={circle.name} />
 
@@ -126,6 +135,11 @@ export default async function SettingsPage({
                       Made {formatDate(inv.created_at, now)} · expires{" "}
                       {formatDate(inv.expires_at, now)}
                     </p>
+                    {status === "active" && inv.code && (
+                      <div className="mt-2">
+                        <CopyCode code={inv.code} />
+                      </div>
+                    )}
                   </div>
                   {status === "active" && (
                     <ConfirmForm

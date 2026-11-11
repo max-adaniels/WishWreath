@@ -22,26 +22,22 @@ export default async function CirclesPage() {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-4">
-        <h1 className="text-[28px] font-semibold leading-[34px]">My Circles</h1>
-        {circles.length > 0 && (
-          <ButtonLink href="/circles/new" variant="secondary">
-            Create Circle
-          </ButtonLink>
-        )}
+      <h1 className="text-[28px] font-semibold leading-[34px]">My Circles</h1>
+
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        <ButtonLink href="/circles/new">Create Circle</ButtonLink>
+        <ButtonLink href="/circles/join" variant="secondary">
+          Join with a code
+        </ButtonLink>
       </div>
 
       {circles.length === 0 ? (
         <Card className="mt-6">
           <p className="font-semibold">You&apos;re not in a Circle yet.</p>
           <p className="mt-1 text-ink-muted">
-            Create one for your family, or open an invite link someone sent you.
+            Create one for your family, or join one with the 8-digit code the
+            owner gives you.
           </p>
-          <div className="mt-4">
-            <ButtonLink href="/circles/new" fullWidth>
-              Create a Circle
-            </ButtonLink>
-          </div>
         </Card>
       ) : (
         <ul className="mt-6 grid gap-3 sm:grid-cols-2">

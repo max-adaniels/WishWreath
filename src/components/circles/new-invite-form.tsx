@@ -6,6 +6,7 @@ import { SubmitButton } from "@/components/auth/submit-button";
 import { Select } from "@/components/ui/select";
 import { createInviteAction } from "@/lib/circles/actions";
 import { EXPIRY_CHOICES, MAX_USES_CHOICES } from "@/lib/circles/invite";
+import { CopyCode } from "./copy-code";
 import { CopyLink } from "./copy-link";
 
 export function NewInviteForm({
@@ -36,14 +37,25 @@ export function NewInviteForm({
             ))}
           </Select>
         </div>
-        <SubmitButton pendingText="Creating…">New invite link</SubmitButton>
+        <SubmitButton pendingText="Creating…">New invite</SubmitButton>
       </form>
       <FormMessage error={state?.error} message={state?.message} />
+      {state?.values?.code && (
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold">
+            Code: tell people to choose “Join with a code”
+          </p>
+          <CopyCode code={state.values.code} large />
+        </div>
+      )}
       {state?.values?.link && (
-        <CopyLink
-          link={state.values.link}
-          shareText={`Join our family gift Circle “${circleName}” on Wishwreath`}
-        />
+        <div className="flex flex-col gap-2">
+          <p className="text-sm font-semibold">Or send this link</p>
+          <CopyLink
+            link={state.values.link}
+            shareText={`Join our family gift Circle “${circleName}” on Wishwreath`}
+          />
+        </div>
       )}
     </div>
   );
