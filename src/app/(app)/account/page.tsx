@@ -63,7 +63,9 @@ export default async function AccountPage() {
   return (
     <div className="mx-auto flex max-w-[640px] flex-col gap-6">
       <div>
-        <h1 className="text-[28px] font-semibold leading-[34px]">Account</h1>
+        <h1 className="text-[32px] font-bold leading-[38px] text-pine">
+          Account
+        </h1>
         <p className="mt-1 text-ink-muted">
           Signed in as{" "}
           <span className="font-semibold text-ink">{user.email}</span>

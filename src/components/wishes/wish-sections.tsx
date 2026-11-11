@@ -30,7 +30,7 @@ export function WishSections({
         const headingId = `cat-${category.key}`;
         return (
           <section key={category.key} aria-labelledby={headingId}>
-            <div className="flex items-center justify-between gap-3 rounded-xl bg-surface-alt px-3 py-2">
+            <div className="flex items-center justify-between gap-3 border-b-2 border-border pb-2">
               <h2
                 id={headingId}
                 className={`flex items-center gap-2 text-lg font-semibold ${category.color}`}

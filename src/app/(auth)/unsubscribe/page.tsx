@@ -19,7 +19,7 @@ export default async function UnsubscribePage({
   if (!valid || !token) {
     return (
       <>
-        <h1 className="text-[28px] font-semibold leading-[34px]">
+        <h1 className="text-[28px] font-bold leading-[34px]">
           This link isn&apos;t valid
         </h1>
         <p className="mt-2 mb-6 text-ink-muted">
@@ -35,7 +35,7 @@ export default async function UnsubscribePage({
   // A button, not an automatic action: email scanners open links, and must not unsubscribe people.
   return (
     <>
-      <h1 className="text-[28px] font-semibold leading-[34px]">
+      <h1 className="text-[28px] font-bold leading-[34px]">
         Stop “bought” emails?
       </h1>
       <p className="mt-2 mb-6 text-ink-muted">

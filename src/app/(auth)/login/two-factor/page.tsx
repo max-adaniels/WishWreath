@@ -29,9 +29,7 @@ export default async function TwoFactorLoginPage({
 
   return (
     <>
-      <h1 className="text-[28px] font-semibold leading-[34px]">
-        Enter your code
-      </h1>
+      <h1 className="text-[28px] font-bold leading-[34px]">Enter your code</h1>
       <p className="mt-2 mb-6 text-ink-muted">
         Open your authenticator app and type the 6-digit code it shows for
         Wishwreath.

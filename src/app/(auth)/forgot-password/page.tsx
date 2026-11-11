@@ -6,7 +6,7 @@ export const metadata = { title: "Reset password · Wishwreath" };
 export default function ForgotPasswordPage() {
   return (
     <>
-      <h1 className="text-[28px] font-semibold leading-[34px]">
+      <h1 className="text-[28px] font-bold leading-[34px]">
         Reset your password
       </h1>
       <p className="mt-2 mb-6 text-ink-muted">

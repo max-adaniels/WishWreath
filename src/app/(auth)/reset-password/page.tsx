@@ -6,7 +6,7 @@ export const metadata = { title: "Choose a new password · Wishwreath" };
 export default function ResetPasswordPage() {
   return (
     <>
-      <h1 className="mb-6 text-[28px] font-semibold leading-[34px]">
+      <h1 className="mb-6 text-[28px] font-bold leading-[34px]">
         Choose a new password
       </h1>
       <ResetForm />

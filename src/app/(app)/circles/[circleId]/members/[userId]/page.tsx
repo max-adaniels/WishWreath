@@ -1,13 +1,10 @@
-import { Check } from "lucide-react";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { LiveRefresh } from "@/components/live/live-refresh";
-import { BoughtButton } from "@/components/purchases/bought-button";
-import { WishSections } from "@/components/wishes/wish-sections";
+import { MemberWishlist } from "@/components/wishes/member-wishlist";
 import { SESSION_ENDED } from "@/lib/auth/session";
 import { idSchema } from "@/lib/circles/validation";
-import { formatDate } from "@/lib/format";
-import { buyerLabel, canUndo, type Purchase } from "@/lib/purchases/status";
+import type { Purchase } from "@/lib/purchases/status";
 import { createClient } from "@/lib/supabase/server";
 import { fetchWishes } from "@/lib/wishes/queries";
 
@@ -80,62 +77,19 @@ export default async function MemberListPage({
           {circle.name}
         </Link>
       </p>
-      <h1 className="mt-2 mb-6 text-[28px] font-semibold leading-[34px]">
+      <h1 className="mt-2 mb-6 text-[34px] font-bold leading-[40px] text-pine">
         {name}&apos;s list
       </h1>
 
-      {items.length === 0 ? (
-        <p className="text-ink-muted">{name} hasn&apos;t added anything yet.</p>
-      ) : (
-        <WishSections
-          items={items}
-          emptyText={() => "Nothing here yet."}
-          itemStatus={(item) => {
-            const p = purchases.get(item.id);
-            if (!p) {
-              return {
-                bought: false,
-                status: <p className="text-ink-muted">Available</p>,
-              };
-            }
-            return {
-              bought: true,
-              status: (
-                <p className="flex items-center gap-1 font-semibold">
-                  <Check
-                    size={16}
-                    aria-hidden="true"
-                    className="text-success"
-                  />
-                  Bought by {buyerLabel(p, user.id, currentMembers)} ·{" "}
-                  {formatDate(p.purchased_at)}
-                </p>
-              ),
-            };
-          }}
-          itemActions={(item) => {
-            const p = purchases.get(item.id);
-            if (!p) {
-              return (
-                <BoughtButton
-                  mode="buy"
-                  circleId={circleId}
-                  itemId={item.id}
-                  itemTitle={item.title}
-                />
-              );
-            }
-            return canUndo(p, user.id) ? (
-              <BoughtButton
-                mode="undo"
-                circleId={circleId}
-                itemId={item.id}
-                itemTitle={item.title}
-              />
-            ) : null;
-          }}
-        />
-      )}
+      <MemberWishlist
+        circleId={circleId}
+        viewerId={user.id}
+        member={{ id: userId, name }}
+        items={items}
+        bought={purchases}
+        currentMembers={currentMembers}
+        showHeader={false}
+      />
     </div>
   );
 }

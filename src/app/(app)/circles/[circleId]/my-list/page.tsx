@@ -44,7 +44,9 @@ export default async function MyListPage({
           {circle.name}
         </Link>
       </p>
-      <h1 className="mt-2 text-[28px] font-semibold leading-[34px]">My list</h1>
+      <h1 className="mt-2 text-[32px] font-bold leading-[38px] text-pine">
+        My list
+      </h1>
       <p className="mt-2 mb-6 text-ink-muted">
         Everyone in {circle.name} can see this list.
       </p>

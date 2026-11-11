@@ -14,7 +14,7 @@ type Preview = { circle_id: string; circle_name: string; owner_name: string };
 function Invalid() {
   return (
     <>
-      <h1 className="text-[28px] font-semibold leading-[34px]">
+      <h1 className="text-[28px] font-bold leading-[34px]">
         This invite isn&apos;t valid
       </h1>
       <p className="mt-2 mb-6 text-ink-muted">
@@ -48,7 +48,7 @@ export default async function JoinPage({
     const next = encodeURIComponent(`/join/${token}`);
     return (
       <>
-        <h1 className="text-[28px] font-semibold leading-[34px]">
+        <h1 className="text-[28px] font-bold leading-[34px]">
           Join {preview.circle_name}
         </h1>
         <p className="mt-2 mb-6 text-ink-muted">
@@ -81,7 +81,7 @@ export default async function JoinPage({
 
   return (
     <>
-      <h1 className="text-[28px] font-semibold leading-[34px]">
+      <h1 className="text-[28px] font-bold leading-[34px]">
         Join {preview.circle_name}
       </h1>
       <p className="mt-2 mb-6 text-ink-muted">

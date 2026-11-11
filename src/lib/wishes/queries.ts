@@ -45,6 +45,35 @@ export async function fetchWishes(
   }));
 }
 
+/** Everyone's items in one Circle, grouped by owner. Never touches purchases either. */
+export async function fetchCircleWishes(
+  supabase: SupabaseClient,
+  circleId: string,
+): Promise<Map<string, WishItem[]>> {
+  const { data, error } = await supabase
+    .from("items")
+    .select(
+      "id, owner_id, category, title, note, price_cents, created_at, item_links(id, url, label, position)",
+    )
+    .eq("circle_id", circleId)
+    .order("created_at", { ascending: false });
+  if (error) throw new Error("Couldn't load the lists");
+
+  const byOwner = new Map<string, WishItem[]>();
+  for (const row of (data ?? []) as unknown as (WishItem & {
+    owner_id: string;
+  })[]) {
+    const item: WishItem = {
+      ...row,
+      item_links: [...(row.item_links ?? [])].sort(
+        (a, b) => a.position - b.position,
+      ),
+    };
+    byOwner.set(row.owner_id, [...(byOwner.get(row.owner_id) ?? []), item]);
+  }
+  return byOwner;
+}
+
 /** Groups items under the four categories, always in Want, Need, Wear, Read order. */
 export function groupByCategory(items: WishItem[]) {
   return CATEGORIES.map((category) => ({

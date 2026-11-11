@@ -94,7 +94,7 @@ export default async function SettingsPage({
             {circle.name}
           </Link>
         </p>
-        <h1 className="mt-2 text-[28px] font-semibold leading-[34px]">
+        <h1 className="mt-2 text-[32px] font-bold leading-[38px] text-pine">
           Circle settings
         </h1>
       </div>

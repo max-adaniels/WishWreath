@@ -7,7 +7,7 @@ export const metadata = { title: "New Circle · Wishwreath" };
 export default function NewCirclePage() {
   return (
     <div className="mx-auto max-w-[480px]">
-      <h1 className="text-[28px] font-semibold leading-[34px]">
+      <h1 className="text-[32px] font-bold leading-[38px] text-pine">
         Create a Circle
       </h1>
       <p className="mt-2 mb-6 text-ink-muted">
