@@ -123,7 +123,7 @@ export default async function CirclePage({
       {others.length > 0 && (
         <nav
           aria-label="Jump to someone's list"
-          className="sticky top-[env(safe-area-inset-top)] z-10 -mx-4 mt-4 overflow-x-auto bg-bg px-4 py-2 sm:-mx-6 sm:px-6"
+          className="sticky top-0 z-10 -mx-4 mt-4 overflow-x-auto bg-bg px-4 py-2 sm:-mx-6 sm:px-6"
         >
           <ul className="flex gap-2">
             {others.map((m) => (

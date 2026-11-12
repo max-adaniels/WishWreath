@@ -148,13 +148,8 @@ h2 {
   }
 }
 
-/* Top bands start below the phone's clock and Dynamic Island when the app is installed.
-   iPhones with a notch or island report at least 47px; the max() covers phones that report 0. */
+/* Top bands. The page never extends under the phone's status bar (no viewport-fit=cover),
+   so there is nothing there for iOS to blur. */
 .safe-top {
-  padding-top: calc(env(safe-area-inset-top) + 16px);
-}
-@media (display-mode: standalone) {
-  .safe-top {
-    padding-top: calc(max(env(safe-area-inset-top), 47px) + 16px);
-  }
+  padding-top: 16px;
 }

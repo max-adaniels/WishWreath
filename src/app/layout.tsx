@@ -10,14 +10,13 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "Wishwreath",
-    statusBarStyle: "black-translucent",
+    statusBarStyle: "black",
   },
   other: { "apple-mobile-web-app-capable": "yes" },
 };
 
 export const viewport: Viewport = {
   themeColor: "#0f2b23",
-  viewportFit: "cover",
 };
 
 export default function RootLayout({
