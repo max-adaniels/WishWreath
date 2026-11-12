@@ -31,7 +31,23 @@ const CIRCLE_PAGE = path.join(
   "[circleId]",
   "page.tsx",
 );
-const ALLOWED = [MEMBER_PAGE, CIRCLE_PAGE, EMAIL_SENDER, DATA_EXPORT];
+// The owner's Circle backup lists other people's bought marks. It reads with the owner's own
+// session (so the database hides marks on their wishes) and the builder drops them again.
+const CIRCLE_BACKUP = path.join(
+  "app",
+  "(app)",
+  "circles",
+  "[circleId]",
+  "export",
+  "route.ts",
+);
+const ALLOWED = [
+  MEMBER_PAGE,
+  CIRCLE_PAGE,
+  EMAIL_SENDER,
+  DATA_EXPORT,
+  CIRCLE_BACKUP,
+];
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -76,6 +92,14 @@ describe("purchase secrecy (app code)", () => {
     expect(page?.text).not.toMatch(
       /members\.map\(\(m\) => \(\s*<MemberWishlist/,
     );
+  });
+
+  it("the Circle backup is owner-only, uses the signed-in session, and goes through the builder", () => {
+    const route = files.find((f) => f.rel === CIRCLE_BACKUP);
+    expect(route?.text).toContain("supabase/server");
+    expect(route?.text).not.toContain("createAdminClient");
+    expect(route?.text).toMatch(/circle\.owner_id !== user\.id/);
+    expect(route?.text).toContain("buildCircleBackup");
   });
 
   it("the member page is never used for your own list", () => {
