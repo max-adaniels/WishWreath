@@ -8,6 +8,7 @@ import {
 import { ConfirmForm } from "@/components/circles/confirm-form";
 import { CopyCode } from "@/components/circles/copy-code";
 import { NewInviteForm } from "@/components/circles/new-invite-form";
+import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { removeMemberAction, revokeInviteAction } from "@/lib/circles/actions";
 import { inviteStatus, type InviteRow } from "@/lib/circles/invite";
@@ -186,6 +187,22 @@ export default async function SettingsPage({
             </li>
           ))}
         </ul>
+      </Card>
+
+      <Card className="flex flex-col gap-4">
+        <h2 className="text-[22px] font-semibold leading-7">Backup</h2>
+        <p className="text-ink-muted">
+          Download a copy of this Circle as a file: members, everyone&apos;s
+          wishes and links, and the gifts marked as bought (never the ones for
+          you). Keep it private. Only you, the owner, can download it.
+        </p>
+        <a
+          href={`/circles/${circleId}/export`}
+          download
+          className={buttonClasses("secondary", true)}
+        >
+          Download a backup
+        </a>
       </Card>
 
       <Card className="flex flex-col gap-4">

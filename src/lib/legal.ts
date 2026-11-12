@@ -5,13 +5,13 @@
  */
 export const LEGAL = {
   /** Your full name, as you want it to appear. */
-  ownerName: "[OWNER NAME]",
+  ownerName: "Max Daniels",
   /** An address people can write to about their data. */
-  contactEmail: "[CONTACT EMAIL]",
+  contactEmail: "maxadaniels@icloud.com",
   /** Where Supabase stores the data, e.g. "Cape Town, South Africa" or "the EU (London)". */
-  dataRegion: "[Cape Town, South Africa / the EU]",
+  dataRegion: "London, United Kingdom",
   /** The day you launched or last changed the text, e.g. "1 December 2026". */
-  lastUpdated: "[DATE OF LAUNCH]",
+  lastUpdated: "12 November 2026",
 } as const;
 
 /** True once every placeholder above has been replaced. */
