@@ -1,8 +1,17 @@
 import type { NextConfig } from "next";
+import { securityHeaders } from "./src/lib/security-headers";
 
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
   async headers() {
     return [
+      {
+        source: "/:path*",
+        headers: securityHeaders(
+          process.env.NEXT_PUBLIC_SUPABASE_URL,
+          process.env.NODE_ENV === "production",
+        ),
+      },
       {
         // The offline helper must always be re-checked so a fix reaches everyone quickly.
         source: "/sw.js",

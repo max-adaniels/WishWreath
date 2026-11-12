@@ -1,6 +1,7 @@
 import { BookOpen, Gift, Home as HomeIcon, Lock, Shirt } from "lucide-react";
 import { FormMessage } from "@/components/auth/form-message";
 import { Wreath } from "@/components/brand/wreath";
+import { LegalLinks } from "@/components/legal-links";
 import { ButtonLink } from "@/components/ui/button";
 
 const categories = [
@@ -88,6 +89,7 @@ export default async function Home({
           <Lock size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
           Invite-only. Only people you let into your Circle can see your lists.
         </p>
+        <LegalLinks className="mt-4 justify-center" />
       </section>
     </main>
   );
