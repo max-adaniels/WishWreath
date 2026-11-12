@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Wreath } from "@/components/brand/wreath";
+import { LegalLinks } from "@/components/legal-links";
 import { Card } from "@/components/ui/card";
 
 /** Shared frame for sign-up, login, verify and reset pages: night band with the wreath, card overlapping it. */
@@ -23,6 +24,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
         className="relative mx-auto -mt-8 w-full max-w-[480px] px-4 pb-12 sm:px-6"
       >
         <Card className="p-6">{children}</Card>
+        <LegalLinks className="mt-2 justify-center" />
       </main>
     </>
   );
