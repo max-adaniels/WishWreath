@@ -3,6 +3,7 @@ import { BackLink } from "@/components/ui/back-link";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ConfirmForm } from "@/components/circles/confirm-form";
+import { RememberCircle } from "@/components/circles/remember-circle";
 import { LiveRefresh } from "@/components/live/live-refresh";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -75,9 +76,10 @@ export default async function CirclePage({
   return (
     <>
       <LiveRefresh circleId={circleId} />
+      <RememberCircle circleId={circleId} />
       <BackLink href="/circles">My Circles</BackLink>
-      <div className="mt-2 flex items-center justify-between gap-4">
-        <div>
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+        <div className="min-w-0">
           <h1 className="text-[34px] font-bold leading-[40px] text-pine">
             {circle.name}
           </h1>
