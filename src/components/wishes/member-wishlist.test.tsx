@@ -79,6 +79,25 @@ describe("a person's list on the Circle page", () => {
     ).toBeInTheDocument();
   });
 
+  it("lets you collapse a person's list and each section, open by default", () => {
+    show(new Map());
+    const list = screen
+      .getByRole("heading", { name: "Bob's list" })
+      .closest("details") as HTMLDetailsElement;
+    const want = screen
+      .getByRole("heading", { name: "Want" })
+      .closest("details") as HTMLDetailsElement;
+    expect(list).not.toBeNull();
+    expect(want).not.toBeNull();
+    expect(list).not.toBe(want);
+    expect(list.open).toBe(true);
+    expect(want.open).toBe(true);
+    // The section's summary is the toggle, so it works from the keyboard too.
+    expect(want.querySelector("summary")).toContainElement(
+      screen.getByRole("heading", { name: "Want" }),
+    );
+  });
+
   it("shows a friendly line for an empty list", () => {
     render(
       <ToastProvider>

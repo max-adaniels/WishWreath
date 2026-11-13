@@ -1,5 +1,6 @@
 import { ChevronRight, Users } from "lucide-react";
 import Link from "next/link";
+import { ReopenLastCircle } from "@/components/circles/remember-circle";
 import { ButtonLink } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { createClient } from "@/lib/supabase/server";
@@ -22,6 +23,7 @@ export default async function CirclesPage() {
 
   return (
     <>
+      <ReopenLastCircle circleIds={circles.map((c) => c.id)} />
       <h1 className="text-[34px] font-bold leading-[40px] text-pine">
         My Circles
       </h1>
