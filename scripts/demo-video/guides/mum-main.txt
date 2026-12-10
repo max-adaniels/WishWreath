@@ -1,0 +1,59 @@
+Go to https://<app tunnel>/circles
+Confirm text "Christmas 2026" is visible
+Click "Christmas 2026"
+Confirm text "My list" is visible
+[CAPTION "Every December, my family asks \"what do you want?\" in the group chat."]
+Scroll down 500 pixels
+[CAPTION "The answers get buried, and two people buy the same gift."]
+Scroll up 500 pixels
+[CAPTION "So I built Wishwreath: a private gift list for families."] [PAUSE 0.6]
+[CHAPTER "Create a Circle" duration_ms=1500]
+[HIGHLIGHT "text=My Circles"] [CAPTION "A family shares a Circle, and you can be in more than one."]
+Click "My Circles"
+Confirm text "Create Circle" is visible
+Click "Create Circle"
+Confirm text "Circle name" is visible
+Type "The in-laws" into the field labelled "Circle name"
+Click the button named "Create Circle"
+Confirm text "Invite your family" is visible
+[HIGHLIGHT "text=Make an invite link"] [CAPTION "Invite people with a link or an 8-digit code."]
+Click "Make an invite link"
+Confirm text "Invites" is visible
+Click the button named "New invite"
+Wait for text "Or send this link"
+[CAPTION "Invites expire after seven days and stop after twenty people."] [PAUSE 0.8]
+[CHAPTER "Add wishes" duration_ms=1500]
+Click "The in-laws"
+Click "My Circles"
+Click "Christmas 2026"
+Confirm text "My list" is visible
+[CAPTION "Back in our family Circle, I add what I'd like."]
+Click "My list"
+Confirm text "Wear" is visible
+[CAPTION "Something to want, need, wear or read."]
+Click the button named "Add to Wear"
+Type "Silk scarf" into the field labelled "What would you like?"
+[CAPTION "With a note, a price, and up to five shop links."]
+Type "Deep green, nothing too thin." into the field labelled "Note (optional)"
+Type "450" into the field labelled "Estimated price in rand (optional)"
+Type "https://www.takealot.com/" into the field labelled "Link 1 address"
+Click the button named "Add to my list"
+Confirm text "Silk scarf" is visible
+[CHAPTER "Secrecy" duration_ms=1500]
+[SCROLL_INTO_VIEW "text=Cast-iron casserole pot"]
+[ZOOM "text=Cast-iron casserole pot" 1.4] [CAPTION "But Mum's own list shows nothing. The surprise stays a surprise."] [PAUSE 0.6]
+[CAPTION "That rule lives in the database, so not even the browser's dev tools can reveal it."] [PAUSE 0.6]
+[ZOOM_OUT]
+[CHAPTER "Backup" duration_ms=1500]
+Click "Christmas 2026"
+Click "Settings"
+Confirm text "Backup" is visible
+[SCROLL_INTO_VIEW "text=Download a backup"]
+[HIGHLIGHT "text=Download a backup"] [CAPTION "Circle owners can download a backup of the whole Circle."]
+Click "Download a backup"
+[CAPTION "And even the backup leaves out the gifts bought for them."] [PAUSE 0.6]
+Click "Christmas 2026"
+Confirm text "My list" is visible
+[CAPTION "Two families use Wishwreath this Christmas."]
+[CAPTION "I designed and built it end to end. See the code and more of my work below."] [PAUSE 1.0]
+[CLEAR_OVERLAYS]

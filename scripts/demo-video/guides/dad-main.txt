@@ -1,0 +1,13 @@
+Go to https://<app tunnel>/circles
+Confirm text "Christmas 2026" is visible
+Click "Christmas 2026"
+Confirm text "Cast-iron casserole pot" is visible
+[SCROLL_INTO_VIEW "text=Cast-iron casserole pot"]
+[ZOOM "text=Cast-iron casserole pot" 1.4]
+[HIGHLIGHT "role=button:Mark Cast-iron casserole pot as bought"] [CAPTION "Dad buys Mum's casserole pot and taps \"I bought this.\""]
+Click the button named "Mark Cast-iron casserole pot as bought"
+Wait for text "Bought by you"
+Confirm text "Bought by you" is visible
+[CAPTION "Everyone else in the Circle can see it's taken."] [PAUSE 1.0]
+[ZOOM_OUT]
+[CLEAR_OVERLAYS]
