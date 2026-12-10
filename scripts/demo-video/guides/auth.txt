@@ -1,0 +1,5 @@
+Go to https://<app tunnel>/login
+Type {USERNAME} into the field labelled "Email"
+Type {PASSWORD} into the field labelled "Password"
+Click the button named "Sign in"
+Confirm the URL contains "/circles"
